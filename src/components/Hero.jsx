@@ -1,0 +1,112 @@
+import { useState, useEffect, useCallback } from 'react'
+
+const slides = [
+  {
+    img: 'assets/img/carousel-2.jpg',
+    alt: 'Creative Tech Solutions',
+    tag: 'We Provide',
+    heading: 'CREATIVE IDEAS',
+    desc: 'From Web/Software Development to Design/Branding, we offer the very best custom-tailored products at affordable cost, with superb ongoing support.',
+  },
+  {
+    img: 'assets/img/carousel-1.jpg',
+    alt: 'Tech Services Nigeria',
+    tag: 'Explore',
+    heading: 'TECH SERVICES',
+    desc: 'With professional and experienced personnel, we help solve digital needs and deliver innovative solutions that empower your brand to thrive in the digital landscape.',
+  },
+  {
+    img: 'assets/img/carousel-3.jpg',
+    alt: 'Web Development Experts Lagos',
+    tag: "We're",
+    heading: 'DEV EXPERTS',
+    desc: 'Transform your business by crafting stunning, responsive websites tailored to elevate your brand and deeply engage your target audience.',
+  },
+]
+
+const scrollTo = (id) => {
+  const el = document.getElementById(id)
+  if (el) el.scrollIntoView({ behavior: 'smooth' })
+}
+
+export default function Hero() {
+  const [current, setCurrent] = useState(0)
+
+  const next = useCallback(() => setCurrent((c) => (c + 1) % slides.length), [])
+  const prev = useCallback(() => setCurrent((c) => (c - 1 + slides.length) % slides.length), [])
+
+  useEffect(() => {
+    const timer = setInterval(next, 5000)
+    return () => clearInterval(timer)
+  }, [next])
+
+  return (
+    <div className="carousel-header">
+      <div id="carouselId" className="carousel slide" style={{ position: 'relative' }}>
+        {/* Indicators */}
+        <ol className="carousel-indicators">
+          {slides.map((_, i) => (
+            <li
+              key={i}
+              data-bs-target="#carouselId"
+              className={i === current ? 'active' : ''}
+              onClick={() => setCurrent(i)}
+              style={{ cursor: 'pointer' }}
+            />
+          ))}
+        </ol>
+
+        {/* Slides */}
+        <div className="carousel-inner" role="listbox">
+          {slides.map((slide, i) => (
+            <div
+              key={i}
+              className={`carousel-item${i === current ? ' active' : ''}`}
+              style={{ display: i === current ? 'block' : 'none' }}
+            >
+              <img
+                src={slide.img}
+                className="img-fluid"
+                alt={slide.alt}
+                style={{ height: '100vh', width: '100%', objectFit: 'cover' }}
+              />
+              <div className="carousel-caption">
+                <div className="p-3" style={{ maxWidth: '860px' }}>
+                  <div className="carousel-tag">{slide.tag}</div>
+                  <h1 className="display-2 text-capitalize mb-4">{slide.heading}</h1>
+                  <p className="mb-5">{slide.desc}</p>
+                  <div className="btn-group-hero d-flex align-items-center justify-content-center flex-wrap gap-3">
+                    <button
+                      className="btn btn-primary py-3 px-5"
+                      onClick={() => scrollTo('contact-us')}
+                    >
+                      <i className="fas fa-paper-plane me-2"></i> Book Us
+                    </button>
+                    <a
+                      className="btn btn-success py-3 px-5"
+                      href="https://wa.me/2348037654168"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <i className="fab fa-whatsapp me-2"></i> Chat Us
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Controls */}
+        <button className="carousel-control-prev" type="button" onClick={prev}>
+          <span className="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span className="visually-hidden">Previous</span>
+        </button>
+        <button className="carousel-control-next" type="button" onClick={next}>
+          <span className="carousel-control-next-icon" aria-hidden="true"></span>
+          <span className="visually-hidden">Next</span>
+        </button>
+      </div>
+    </div>
+  )
+}
