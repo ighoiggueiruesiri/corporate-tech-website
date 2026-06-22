@@ -1,6 +1,4 @@
-# Resourcexity — React + Vite SPA
-
-Full conversion of the Resourcexity Laravel Blade site into a React + Vite Single Page Application.
+# Resourcexity 
 
 ## 📁 Project Structure
 
