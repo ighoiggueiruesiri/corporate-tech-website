@@ -46,7 +46,7 @@ const TABS = [
   { id: 'dev',    label: 'Development',     items: DEV },
 ]
 
-/* ─── shared overlay + icon styles (inline so they work regardless of CSS ancestor chain) ─ */
+/* ─── shared overlay + icon styles ──────────────── */
 const overlayBase = {
   position: 'absolute',
   bottom: '-100%',
@@ -100,7 +100,6 @@ function VideoCard({ project, colClass, onPlay }) {
 
   return (
     <div className={colClass}>
-      {/* position:relative on this wrapper is what makes absolute children work */}
       <div
         style={{ position: 'relative', overflow: 'hidden', borderRadius: '16px', cursor: 'pointer' }}
         onMouseEnter={() => setHovered(true)}
@@ -118,19 +117,18 @@ function VideoCard({ project, colClass, onPlay }) {
           <source src={project.src} type="video/mp4" />
         </video>
 
-        {/* Overlay — slides up on hover */}
         <div style={hovered ? overlayVisible : overlayBase}>
           <div style={{ pointerEvents: 'auto' }}>
             <button
               className="btn btn-primary text-white rounded-pill py-2 px-3"
               style={{ fontSize: '0.8rem', marginBottom: '10px', border: '1px solid rgba(255,255,255,0.3)' }}
-              onClick={() => onPlay(project.src)}
+              onClick={() => onPlay({ src: project.src, type: 'video' })}
             >
               {project.label}
             </button>
             <h4 style={{ color: '#fff', marginBottom: '8px', fontSize: '1.1rem' }}>{project.title}</h4>
             <button
-              onClick={() => onPlay(project.src)}
+              onClick={() => onPlay({ src: project.src, type: 'video' })}
               style={{ background: 'none', border: 'none', color: '#fff', padding: 0, cursor: 'pointer', fontSize: '0.9rem', fontWeight: 500, transition: 'color 0.3s' }}
               onMouseEnter={e => e.target.style.color = '#3b82f6'}
               onMouseLeave={e => e.target.style.color = '#fff'}
@@ -140,10 +138,9 @@ function VideoCard({ project, colClass, onPlay }) {
           </div>
         </div>
 
-        {/* Play icon — top-right corner */}
         <div
           style={iconWrap}
-          onClick={() => onPlay(project.src)}
+          onClick={() => onPlay({ src: project.src, type: 'video' })}
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(37,99,235,0.8)'}
           onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
         >
@@ -155,7 +152,7 @@ function VideoCard({ project, colClass, onPlay }) {
 }
 
 /* ─── image card ─────────────────────────────────── */
-function ImgCard({ project, colClass }) {
+function ImgCard({ project, colClass, onView }) {
   const [hovered, setHovered] = useState(false)
 
   return (
@@ -164,6 +161,7 @@ function ImgCard({ project, colClass }) {
         style={{ position: 'relative', overflow: 'hidden', borderRadius: '16px', cursor: 'pointer' }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
+        onClick={() => onView({ src: project.src, type: 'image' })}
       >
         <img
           src={project.src}
@@ -171,7 +169,6 @@ function ImgCard({ project, colClass }) {
           style={{ display: 'block', width: '100%', transition: 'transform 0.5s', transform: hovered ? 'scale(1.05)' : 'scale(1)' }}
         />
 
-        {/* Overlay */}
         <div style={hovered ? overlayVisible : overlayBase}>
           <div style={{ pointerEvents: 'auto' }}>
             <span
@@ -187,20 +184,17 @@ function ImgCard({ project, colClass }) {
           </div>
         </div>
 
-        {/* Zoom / expand icon — top-right corner */}
-        <a
-          href={project.src}
-          target="_blank"
-          rel="noreferrer"
-          style={{
-            ...iconWrap,
-            textDecoration: 'none',
+        <div
+          style={iconWrap}
+          onClick={(e) => { 
+            e.stopPropagation(); 
+            onView({ src: project.src, type: 'image' }); 
           }}
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(37,99,235,0.8)'}
           onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
         >
           <i className="fas fa-expand-alt" style={{ color: '#fff', fontSize: '14px' }}></i>
-        </a>
+        </div>
       </div>
     </div>
   )
@@ -208,7 +202,6 @@ function ImgCard({ project, colClass }) {
 
 /* ─── "All" tab uses the original staggered grid ─── */
 function AllLayout({ items, onPlay }) {
-  // first 8 in the left 2/3 panel, last one in right 1/3 (tall)
   const left  = items.slice(0, 8)
   const right = items[8]
 
@@ -219,7 +212,7 @@ function AllLayout({ items, onPlay }) {
           {left.map((p, i) => (
             p.type === 'video'
               ? <VideoCard key={i} project={p} colClass={i === 0 ? 'col-12' : 'col-lg-6'} onPlay={onPlay} />
-              : <ImgCard   key={i} project={p} colClass={i === 0 ? 'col-12' : 'col-lg-6'} />
+              : <ImgCard   key={i} project={p} colClass={i === 0 ? 'col-12' : 'col-lg-6'} onView={onPlay} />
           ))}
         </div>
       </div>
@@ -249,22 +242,42 @@ export default function Projects() {
             <h1 className="mb-0">Our Recent Projects</h1>
           </div>
 
-          {/* Tab pills */}
           <div className="tab-class text-center">
             <ul className="nav nav-pills d-inline-flex justify-content-center mb-5 flex-wrap gap-2">
-              {TABS.map((t) => (
-                <li key={t.id} className="nav-item">
-                  <button
-                    className={`d-flex py-2 px-4 border border-primary bg-light rounded-pill${activeTab === t.id ? ' active' : ''}`}
-                    onClick={() => setActiveTab(t.id)}
-                  >
-                    <span>{t.label}</span>
-                  </button>
-                </li>
-              ))}
+              {TABS.map((t) => {
+                const isActive = activeTab === t.id
+                return (
+                  <li key={t.id} className="nav-item">
+                    <button
+                      onClick={() => setActiveTab(t.id)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        padding: '8px 22px',
+                        borderRadius: '999px',
+                        border: `2px solid ${isActive ? 'transparent' : '#2563eb'}`,
+                        background: isActive
+                          ? 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'
+                          : 'transparent',
+                        color: isActive ? '#fff' : '#2563eb',
+                        fontWeight: isActive ? 600 : 500,
+                        fontSize: '0.92rem',
+                        cursor: 'pointer',
+                        boxShadow: isActive ? '0 4px 14px rgba(37,99,235,0.35)' : 'none',
+                        transform: isActive ? 'translateY(-1px)' : 'none',
+                        transition: 'all 0.25s ease',
+                      }}
+                    >
+                      {isActive && (
+                        <span style={{ marginRight: '6px', fontSize: '0.75rem' }}>●</span>
+                      )}
+                      {t.label}
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
 
-            {/* Content */}
             <div className="tab-content">
               {activeTab === 'all' ? (
                 <AllLayout items={tab.items} onPlay={setModalSrc} />
@@ -273,7 +286,7 @@ export default function Projects() {
                   {tab.items.map((p, i) =>
                     p.type === 'video'
                       ? <VideoCard key={i} project={p} colClass="col-lg-6" onPlay={setModalSrc} />
-                      : <ImgCard   key={i} project={p} colClass="col-lg-6" />
+                      : <ImgCard   key={i} project={p} colClass="col-lg-6" onView={setModalSrc} />
                   )}
                 </div>
               )}
@@ -282,7 +295,45 @@ export default function Projects() {
         </div>
       </div>
 
-      {modalSrc && <VideoModal src={modalSrc} onClose={() => setModalSrc(null)} />}
+      {modalSrc && modalSrc.type === 'video' && (
+        <VideoModal src={modalSrc.src} onClose={() => setModalSrc(null)} />
+      )}
+
+      {modalSrc && modalSrc.type === 'image' && (
+        <div
+          onClick={() => setModalSrc(null)}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 9999,
+            background: 'rgba(0,0,0,0.92)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: '20px',
+            cursor: 'zoom-out',
+          }}
+        >
+          <button
+            onClick={() => setModalSrc(null)}
+            style={{
+              position: 'absolute', top: '16px', right: '16px',
+              background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.3)',
+              borderRadius: '50%', width: '44px', height: '44px',
+              color: '#fff', fontSize: '18px', cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}
+          >
+            <i className="fas fa-times"></i>
+          </button>
+          <img
+            src={modalSrc.src}
+            alt="Project preview"
+            onClick={e => e.stopPropagation()}
+            style={{
+              maxWidth: '100%', maxHeight: '90vh',
+              borderRadius: '12px', boxShadow: '0 25px 60px rgba(0,0,0,0.5)',
+              objectFit: 'contain', cursor: 'default',
+            }}
+          />
+        </div>
+      )}
     </>
   )
 }

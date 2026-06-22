@@ -60,8 +60,8 @@ export default function Home() {
   return (
     <>
       <Spinner />
-      <div className="container-fluid position-relative p-0">
-        <Navbar />
+      <Navbar />
+      <div className="container-fluid position-relative p-0" style={{ paddingTop: '72px' }}>
         <Hero />
       </div>
       <About />

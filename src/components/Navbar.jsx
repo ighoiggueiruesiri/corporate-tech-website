@@ -21,7 +21,7 @@ export default function Navbar() {
     if (el) el.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const navClass = `navbar navbar-expand-lg navbar-light px-4 px-lg-5 py-3 py-lg-0${sticky ? ' sticky-top' : ''}`
+  const navClass = `navbar navbar-expand-lg navbar-light fixed-top px-4 px-lg-5 py-3 py-lg-0${sticky ? ' sticky-top' : ''}`
 
   return (
     <nav className={navClass}>

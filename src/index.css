@@ -372,8 +372,12 @@ a { transition: var(--transition); text-decoration: none; }
 }
 
 @media (max-width: 991.98px) {
+    
     .sticky-top.navbar-light {
-        position: relative;
+        position: fixed;         /* Change from relative to fixed */
+        top: 0;                  /* Ensure it sticks to the top */
+        width: 100%;             /* Ensure it spans the full width */
+        z-index: 1030;           /* Keep it above other elements */
         background: #111111 !important;
     }
 

@@ -1,4 +1,9 @@
+import { useNavigate } from 'react-router-dom'
+
 export default function About() {
+
+  const navigate = useNavigate()
+  
   const features = [
     'Graphics Design',
     'Social Media Content',
@@ -63,6 +68,13 @@ export default function About() {
               >
                 <i className="fab fa-whatsapp me-2"></i> Chat Us
               </a>
+              <button
+                className="btn btn-outline-primary py-3 px-5"
+                onClick={() => navigate('/portfolio')}
+              >
+                <i className="fas fa-briefcase me-2"></i> View Portfolio
+              </button>
+
             </div>
           </div>
 

@@ -44,7 +44,7 @@ export default function Hero() {
     <div className="carousel-header">
       <div id="carouselId" className="carousel slide" style={{ position: 'relative' }}>
         {/* Indicators */}
-        <ol className="carousel-indicators">
+        <ol className="carousel-indicators" style={{ zIndex: 10 }}>
           {slides.map((_, i) => (
             <li
               key={i}
@@ -57,12 +57,26 @@ export default function Hero() {
         </ol>
 
         {/* Slides */}
-        <div className="carousel-inner" role="listbox">
+        {/* 🌟 HIGHLIGHT: Added explicit height to prevent layout collapse when items are absolute */}
+        <div className="carousel-inner" role="listbox" style={{ height: '100vh', overflow: 'hidden' }}>
           {slides.map((slide, i) => (
             <div
               key={i}
-              className={`carousel-item${i === current ? ' active' : ''}`}
-              style={{ display: i === current ? 'block' : 'none' }}
+              // 🌟 HIGHLIGHT: Removed dynamic 'active' class so Bootstrap doesn't force display:none
+              className="carousel-item"
+              // 🌟 HIGHLIGHT: Stacked everything, forced display:block, and added smooth opacity transition
+              style={{
+                display: 'block',
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%',
+                opacity: i === current ? 1 : 0,
+                visibility: i === current ? 'visible' : 'hidden',
+                transition: 'opacity 0.8s ease-in-out, visibility 0.8s ease-in-out',
+                zIndex: i === current ? 2 : 1,
+              }}
             >
               <img
                 src={slide.img}
@@ -98,11 +112,11 @@ export default function Hero() {
         </div>
 
         {/* Controls */}
-        <button className="carousel-control-prev" type="button" onClick={prev}>
+        <button className="carousel-control-prev" type="button" onClick={prev} style={{ zIndex: 10 }}>
           <span className="carousel-control-prev-icon" aria-hidden="true"></span>
           <span className="visually-hidden">Previous</span>
         </button>
-        <button className="carousel-control-next" type="button" onClick={next}>
+        <button className="carousel-control-next" type="button" onClick={next} style={{ zIndex: 10 }}>
           <span className="carousel-control-next-icon" aria-hidden="true"></span>
           <span className="visually-hidden">Next</span>
         </button>
