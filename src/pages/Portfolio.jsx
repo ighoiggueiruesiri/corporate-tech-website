@@ -485,7 +485,7 @@ export default function Portfolio() {
               <div className="pf-ring pf-ring-1"/>
               <div className="pf-ring pf-ring-2"/>
               <div className="pf-ring pf-ring-3"/>
-              <img src="assets/img/about-img.jpg" alt="Igho-Iggue Iruesiri"/>
+              <img src="assets/img/about-img3.jpg" alt="Igho-Iggue Iruesiri"/>
             </div>
           </div>
         </div>

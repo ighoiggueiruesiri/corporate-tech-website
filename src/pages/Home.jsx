@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import Spinner from '../components/Spinner.jsx'
 import Navbar from '../components/Navbar.jsx'
 import Hero from '../components/Hero.jsx'
@@ -73,6 +74,44 @@ export default function Home() {
       <Counter />
       <Contact />
       <Footer />
+
+      <style>{`
+        .view-pricing-fab {
+          position: fixed;
+          left: 30px;
+          bottom: 30px;
+          z-index: 99;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 13px 22px;
+          border-radius: var(--radius-pill, 50px);
+          background: linear-gradient(135deg, var(--primary, #13357B), var(--primary-glow, #2563eb));
+          color: #fff;
+          font-family: 'DM Sans', sans-serif;
+          font-size: 0.85rem;
+          font-weight: 700;
+          letter-spacing: 0.3px;
+          box-shadow: 0 4px 20px rgba(37, 99, 235, 0.5);
+          transition: var(--transition, all 0.35s cubic-bezier(0.4, 0, 0.2, 1));
+        }
+        .view-pricing-fab:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 8px 30px rgba(37, 99, 235, 0.7);
+          color: #fff;
+        }
+        @media (max-width: 575.98px) {
+          .view-pricing-fab {
+            left: 16px;
+            bottom: 16px;
+            padding: 11px 18px;
+            font-size: 0.8rem;
+          }
+        }
+      `}</style>
+      <Link to="/pricing" className="view-pricing-fab">
+        <i className="fas fa-tags"></i> View Pricing
+      </Link>
     </>
   )
 }
