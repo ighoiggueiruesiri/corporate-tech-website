@@ -1,8 +1,18 @@
+import { EmailLink } from './Email.jsx' // ✅ FIX: hydration-safe e-mail
+
 export default function Footer() {
-  const scrollTo = (id) => {
-    if (id === '/') { window.scrollTo({ top: 0, behavior: 'smooth' }); return }
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+  // Real links (/#section) so they work from any page and for crawlers.
+  // On a page that has the section, scroll smoothly instead of reloading.
+  const goTo = (e, id) => {
+    const onHome = window.location.pathname === '/'
+    if (id === '/') {
+      if (onHome) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+      return
+    }
+    const el = document.getElementById(id)
+    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }) }
   }
+  const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
   const navLinks = [
     { label: 'Home', id: '/' },
@@ -29,9 +39,9 @@ export default function Footer() {
         <div className="container text-center py-5" style={{ position: 'relative', zIndex: 2 }}>
           <div className="mx-auto text-center" style={{ maxWidth: '700px' }}>
             <h5 className="subscribe-title px-3 mb-4">Reasonable Price</h5>
-            <h1 className="mb-4" style={{ fontSize: 'clamp(1.8rem, 4vw, 2.8rem)' }}>
+            <h2 className="mb-4" style={{ fontSize: 'clamp(1.8rem, 4vw, 2.8rem)' }}>
               Get A Special Price
-            </h1>
+            </h2>
             <p className="mb-5" style={{ color: 'rgba(226,232,240,0.8)', fontSize: '1rem', lineHeight: '1.8' }}>
               You have the opportunity to discuss pricing and cost of any project, based on the
               nature, delivery time and size.
@@ -43,6 +53,9 @@ export default function Footer() {
               >
                 <i className="fas fa-paper-plane me-2"></i> Get a Quote
               </button>
+              <a className="btn btn-light py-3 px-5" href="/pricing">
+                <i className="fas fa-tags me-2"></i> View Pricing
+              </a>
               <a
                 className="btn btn-light py-3 px-5"
                 href="https://wa.me/2348037654168"
@@ -65,12 +78,8 @@ export default function Footer() {
             <div className="col-md-6 col-lg-6 col-xl-4">
               <div className="footer-item d-flex flex-column">
                 <h4 className="mb-4">Get In Touch</h4>
-                <a href="https://maps.google.com/?q=Lekki+Lagos+Nigeria" target="_blank" rel="noreferrer">
-                  <i className="fas fa-map-marker-alt"></i> Lekki, Lagos, Nigeria
-                </a>
-                <a href="mailto:info@resourcexity.com">
-                  <i className="fas fa-envelope"></i> info@resourcexity.com
-                </a>
+                {/* ✅ FIX: hydration-safe e-mail (see Email.jsx) */}
+                <EmailLink address="resourcexity@gmail.com"><i className="fas fa-envelope"></i></EmailLink>
                 <a href="tel:+2348037654168">
                   <i className="fas fa-phone"></i> +234 8037 654 168
                 </a>
@@ -80,9 +89,8 @@ export default function Footer() {
                 >
                   {[
                     { href: 'https://www.facebook.com/resourcexity/', icon: 'fab fa-facebook-f', title: 'Facebook' },
-                    { href: '#', icon: 'fab fa-twitter', title: 'Twitter/X' },
                     { href: 'https://www.instagram.com/resourcexity/', icon: 'fab fa-instagram', title: 'Instagram' },
-                    { href: 'https://ng.linkedin.com/in/iruesiri-igho-iggue-a26621193', icon: 'fab fa-linkedin-in', title: 'LinkedIn' },
+                    { href: 'https://www.linkedin.com/in/iruesiri-igho-iggue-a26621193', icon: 'fab fa-linkedin-in', title: 'LinkedIn' },
                   ].map((s) => (
                     <a
                       key={s.title}
@@ -91,6 +99,7 @@ export default function Footer() {
                       target="_blank"
                       rel="noreferrer"
                       title={s.title}
+                      aria-label={s.title}
                     >
                       <i className={s.icon}></i>
                     </a>
@@ -104,10 +113,17 @@ export default function Footer() {
               <div className="footer-item d-flex flex-column">
                 <h4 className="mb-4">Navigation</h4>
                 {navLinks.map((link) => (
-                  <a key={link.id} href="#" onClick={(e) => { e.preventDefault(); scrollTo(link.id) }}>
+                  <a key={link.id} href={link.id === '/' ? '/' : `/#${link.id}`} onClick={(e) => goTo(e, link.id)}>
                     <i className="fas fa-angle-right"></i> {link.label}
                   </a>
                 ))}
+                {/* Real links to the other pages, so crawlers can follow them */}
+                <a href="/pricing">
+                  <i className="fas fa-angle-right"></i> Pricing
+                </a>
+                <a href="/portfolio">
+                  <i className="fas fa-angle-right"></i> Portfolio
+                </a>
               </div>
             </div>
 
@@ -116,7 +132,7 @@ export default function Footer() {
               <div className="footer-item d-flex flex-column">
                 <h4 className="mb-4">Services</h4>
                 {serviceLinks.map((s) => (
-                  <a key={s} href="#" onClick={(e) => { e.preventDefault(); scrollTo('services') }}>
+                  <a key={s} href="/#services" onClick={(e) => goTo(e, 'services')}>
                     <i className="fas fa-angle-right"></i> {s}
                   </a>
                 ))}
@@ -126,9 +142,17 @@ export default function Footer() {
             {/* Tagline */}
             <div className="col-md-6 col-lg-12 col-xl-3">
               <div className="footer-item">
-                <h4 className="mb-4">Resourcexity</h4>
+                <a href="/" className="d-inline-block mb-4" aria-label="Resourcexity home">
+                  <img
+                    src="/assets/img/logo.png"
+                    alt="Resourcexity Logo"
+                    loading="lazy"
+                    decoding="async"
+                    style={{ maxHeight: '56px', width: 'auto' }}
+                  />
+                </a>
                 <p style={{ color: '#475569', fontSize: '0.875rem', lineHeight: '1.8', marginBottom: '20px' }}>
-                  Building digital futures from the heart of Lagos. We craft technology that works
+                  Building digital futures. We craft technology that works
                   as hard as you do.
                 </p>
                 <div
@@ -172,9 +196,8 @@ export default function Footer() {
             <div className="col-md-12 text-center">
               <span style={{ fontSize: '0.85rem' }}>
                 <i className="fas fa-copyright me-2" style={{ color: '#3b82f6' }}></i>
-                <a href="#">Resourcexity</a>
-                &nbsp;·&nbsp; All rights reserved &nbsp;·&nbsp;
-                <span style={{ color: '#475569' }}>Lekki, Lagos, Nigeria</span>
+                <a href="/">Resourcexity</a>
+                &nbsp;·&nbsp; All rights reserved
               </span>
             </div>
           </div>
@@ -191,12 +214,14 @@ export default function Footer() {
         <i className="fa fa-arrow-up"></i>
       </a>
 
-      <style>{`
+      {/* ✅ FIX (hydration + broken CSS): React escapes text children on the server, so quotes/&lt;/&gt; in <style> text became &#x27; etc.
+                Browsers do not decode entities inside <style>, so server text != client text (React errors #418/#423/#425). dangerouslySetInnerHTML keeps the CSS exact. */}
+            <style dangerouslySetInnerHTML={{ __html: `
         @keyframes pulse {
           0%, 100% { opacity: 1; transform: scale(1); }
           50% { opacity: 0.5; transform: scale(1.4); }
         }
-      `}</style>
+      ` }} />
     </>
   )
 }

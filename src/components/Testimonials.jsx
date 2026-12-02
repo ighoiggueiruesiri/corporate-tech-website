@@ -2,32 +2,32 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 
 const testimonials = [
   {
-    img: 'assets/img/ohhf.png',
-    alt: 'OHHF',
+    img: '/assets/img/ohhf.png',
+    alt: 'Oases Helping Hands Foundation logo',
     name: 'Oases Helping Hands Foundation',
     role: 'OHHF',
     quote:
       'Working with the web development team transformed our online presence. Our new website beautifully showcases our mission to support underserved communities, making it easier for donors to connect and contribute. The intuitive design has already boosted engagement — thank you for giving our helping hands a digital voice!',
   },
   {
-    img: 'assets/img/iyf.png',
-    alt: 'IYF Studio',
+    img: '/assets/img/iyf.png',
+    alt: 'IYF Studio logo',
     name: 'IYF Studio',
     role: 'Creative Studio',
     quote:
       "The new website is a creative masterpiece that perfectly captures the innovative spirit of IYF Studio. From seamless portfolio galleries to interactive project showcases, it's elevated our brand and attracted top talent. This site isn't just functional — it's an extension of our artistic vision!",
   },
   {
-    img: 'assets/img/talentsphere.png',
-    alt: 'TalentSphere Hub',
+    img: '/assets/img/talentsphere.png',
+    alt: 'TalentSphere Hub logo',
     name: 'TalentSphere Hub',
     role: 'HR Platform',
     quote:
       "TalentSphere's new website is a game-changer for our people-process-performance hub. The user-friendly interface and integrated tools have streamlined client onboarding and talent matching, leading to measurable growth in our network. It's professional, scalable, and exactly what our HR ecosystem needed!",
   },
   {
-    img: 'assets/img/pgc.png',
-    alt: 'PGC',
+    img: '/assets/img/pgc.png',
+    alt: 'Proactive Guard Corporation logo',
     name: 'Proactive Guard Corporation',
     role: 'Security Services',
     quote:
@@ -83,18 +83,20 @@ export default function Testimonials() {
         <div className="d-flex align-items-end justify-content-between mb-5 flex-wrap gap-3 reveal">
           <div>
             <h5 className="section-title px-3">Testimonials</h5>
-            <h1 className="mb-0">What Our Clients Say</h1>
+            <h2 className="h1 mb-0">What Our Clients Say</h2>
           </div>
           <div className="d-flex gap-2">
             <button
               onClick={() => { goPrev(); stopTimer(); startTimer() }}
               style={arrowStyle}
+              aria-label="Previous testimonial"
             >
               <i className="fas fa-chevron-left"></i>
             </button>
             <button
               onClick={() => { goNext(); stopTimer(); startTimer() }}
               style={arrowStyle}
+              aria-label="Next testimonial"
             >
               <i className="fas fa-chevron-right"></i>
             </button>
@@ -129,6 +131,7 @@ export default function Testimonials() {
             <button
               key={i}
               onClick={() => { setCurrent(i); stopTimer(); startTimer() }}
+              aria-label={`Go to testimonial ${i + 1}`}
               style={{
                 width: current === i ? '32px' : '10px',
                 height: '10px',
@@ -191,6 +194,8 @@ function TestimonialCard({ t, cols, gap }) {
         <img
           src={t.img}
           alt={t.alt}
+          loading="lazy"
+          decoding="async"
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
       </div>

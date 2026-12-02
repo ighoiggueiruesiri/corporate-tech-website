@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
+import Seo from '../components/Seo.jsx'
 
 export default function NotFound() {
   // Ensure back-to-top button works on 404 page too
@@ -14,6 +15,12 @@ export default function NotFound() {
 
   return (
     <>
+      <Seo
+        title="Page not found | Resourcexity"
+        description="This page doesn't exist. Head back to Resourcexity."
+        path="/404"
+        noindex
+      />
       {/* Minimal nav on 404 */}
       <div className="container-fluid position-relative p-0">
         <Navbar />
@@ -76,18 +83,7 @@ export default function NotFound() {
                 <a className="btn btn-primary py-3 px-5" href="/">
                   <i className="fas fa-home me-2"></i> Back to Home
                 </a>
-                <a
-                  className="btn btn-light py-3 px-5"
-                  href="/#contact-us"
-                  onClick={(e) => {
-                    // If already on same origin, scroll
-                    e.preventDefault()
-                    window.location.href = '/'
-                    setTimeout(() => {
-                      document.getElementById('contact-us')?.scrollIntoView({ behavior: 'smooth' })
-                    }, 600)
-                  }}
-                >
+                <a className="btn btn-light py-3 px-5" href="/#contact-us">
                   <i className="fas fa-envelope me-2"></i> Contact Us
                 </a>
               </div>
@@ -136,11 +132,13 @@ export default function NotFound() {
 
       <Footer />
 
-      <style>{`
+      {/* ✅ FIX (hydration + broken CSS): React escapes text children on the server, so quotes/&lt;/&gt; in <style> text became &#x27; etc.
+                Browsers do not decode entities inside <style>, so server text != client text (React errors #418/#423/#425). dangerouslySetInnerHTML keeps the CSS exact. */}
+            <style dangerouslySetInnerHTML={{ __html: `
         @keyframes float1 { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-18px) scale(1.3); } }
         @keyframes float2 { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-24px) scale(0.8); } }
         @keyframes float3 { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-14px) scale(1.5); } }
-      `}</style>
+      ` }} />
     </>
   )
 }

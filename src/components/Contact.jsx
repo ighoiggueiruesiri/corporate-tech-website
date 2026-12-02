@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { EmailLink } from './Email.jsx' // ✅ FIX: hydration-safe e-mail (see Email.jsx)
+
 export default function Contact() {
   const [formData, setFormData] = useState({
     name: '',
@@ -18,6 +20,13 @@ export default function Contact() {
     setStatus(null)
 
     try {
+      // ✅ FIX: if the key was not set in the host's build environment the form
+      // used to fail silently. Now it fails loudly in the console so you notice.
+      if (!import.meta.env.VITE_WEB3FORMS_ACCESS_KEY) {
+        console.error('VITE_WEB3FORMS_ACCESS_KEY is missing: set it in your host\'s build environment variables, then redeploy.')
+        setStatus('error')
+        return
+      }
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -40,8 +49,8 @@ export default function Contact() {
 
   const contactInfo = [
     { icon: 'fa-map-marker-alt', title: 'Address', value: 'Lekki, Lagos, Nigeria' },
-    { icon: 'fa-phone-alt', title: 'Mobile', value: '+234 803 765 4168' },
-    { icon: 'fa-envelope-open', title: 'Email', value: 'resourcexity@gmail.com' },
+    { icon: 'fa-phone-alt', title: 'Mobile', value: '+234 803 765 4168', href: 'tel:+2348037654168' },
+    { icon: 'fa-envelope-open', title: 'Email', email: 'resourcexity@gmail.com' }, // ✅ FIX: no raw address in prerendered HTML
   ]
 
   return (
@@ -49,7 +58,7 @@ export default function Contact() {
       <div className="container py-5">
         <div className="mx-auto text-center mb-5 reveal" style={{ maxWidth: '700px' }}>
           <h5 className="section-title px-3">Contact Us</h5>
-          <h1 className="mb-0">Let's Build Something Together</h1>
+          <h2 className="h1 mb-0">Let's Build Something Together</h2>
         </div>
 
         <div className="row g-5 align-items-start">
@@ -78,7 +87,10 @@ export default function Contact() {
                     <i className={`fa ${info.icon}`} style={{ color: '#3b82f6', fontSize: '1.4rem' }}></i>
                   </div>
                   <h4>{info.title}</h4>
-                  <p className="mb-0">{info.value}</p>
+                  <p className="mb-0">
+                    {/* ✅ FIX: e-mail rendered client-side only (hydration-safe) */}
+                    {info.email ? <EmailLink address={info.email} /> : info.href ? <a href={info.href}>{info.value}</a> : info.value}
+                  </p>
                 </div>
               ))}
             </div>
@@ -100,6 +112,7 @@ export default function Contact() {
                       className="form-control border-0"
                       id="name"
                       name="name"
+                      autoComplete="name"
                       placeholder=" "
                       value={formData.name}
                       onChange={handleChange}
@@ -115,6 +128,7 @@ export default function Contact() {
                       className="form-control border-0"
                       id="email"
                       name="email"
+                      autoComplete="email"
                       placeholder=" "
                       value={formData.email}
                       onChange={handleChange}
@@ -204,6 +218,8 @@ export default function Contact() {
                 marginHeight="0"
                 marginWidth="0"
                 title="Resourcexity Location"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
                 src="https://maps.google.com/maps?width=100%25&height=500&hl=en&q=Lekki,%20Lagos,%20Nigeria+(Resourcexity)&t=&z=14&ie=UTF8&iwloc=B&output=embed"
               ></iframe>
             </div>

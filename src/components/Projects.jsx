@@ -1,339 +1,133 @@
 import { useState, useRef, useEffect } from 'react'
 import VideoModal from './VideoModal.jsx'
+import FeaturedWork from './FeaturedWork.jsx'
 
-/* ─── data helpers ─────────────────────────────── */
-const vid = (src, label, title, action = 'Explore Project') => ({
-  type: 'video', src, label, title, action,
-})
-const img = (src, label, title) => ({
-  type: 'image', src, label, title,
-})
-
-/* ─── project lists ────────────────────────────── */
-const ALL = [
-  vid('assets/video/ecommerce.mp4',  'View Live Site',  'E-Commerce Website'),
-  vid('assets/video/academy.mp4',    'View Live Site',  'Talent Hub Website'),
-  vid('assets/video/cooperate.mp4',  'View Live Site',  'Cooperate Website'),
-  vid('assets/video/portfolio.mp4',  'View Live Site',  'Portfolio Website'),
-  vid('assets/video/data-1.MP4',     'View Dashboard',  'Real-time Data Analytics', 'View Details'),
-  vid('assets/video/data-2.MP4',     'View Dashboard',  'Real-time Data Analytics', 'View Details'),
-  vid('assets/video/dev-2.MP4',      'View Live Site',  'Web Application', 'View'),
-  vid('assets/video/design.MP4',     'View Portfolio',  'Branding Design', 'View Details'),
-  vid('assets/video/app-1.MP4',      'View Live Site',  'Custom Web & Software Platform'),
-]
-const SOCIAL = [
-  img('assets/img/sads-1.jpg', '1 Photo', 'Social Media Content'),
-  img('assets/img/sads-2.jpg', '1 Photo', 'Social Media Content'),
-]
-const DATA = [
-  img('assets/img/analysis-1.JPG', 'Explore', 'Road Accident Dashboard'),
-  img('assets/img/analysis-2.png', 'Explore', 'Sales Analytics Dashboard'),
-]
-const DESIGN = [
-  img('assets/img/design-1.jpg', 'Explore', 'Graphic Design'),
-  img('assets/img/design-2.jpg', 'Explore', 'Branding Design'),
-]
-const DEV = [
-  vid('assets/video/dev-1.MP4', 'View Live Site', 'Web Application', 'Explore'),
-  vid('assets/video/dev-2.MP4', 'View Live Site', 'Web Application', 'Explore'),
+/* ------------------------------------------------------------------
+   PRODUCT WALKTHROUGHS — two screen recordings, shown in device frames.
+   (The design and data pictures now live in FeaturedWork.)
+   ------------------------------------------------------------------ */
+const WALKS = [
+  {
+    src: '/assets/video/ecommerce.mp4',
+    kind: 'browser',
+    url: 'online store',
+    title: 'E-commerce storefront',
+    text: 'A fashion store with curated collections, product pages and a clear path from browsing to checkout.',
+    tags: ['Storefront', 'Product pages', 'Checkout'],
+  },
+  {
+    src: '/assets/video/app-1.MP4',
+    kind: 'phone',
+    url: 'platform dashboard',
+    title: 'Custom web & software platform',
+    text: 'A customer dashboard with wallet funding, transactions, airtime and data purchase, SIM and eSIM management.',
+    tags: ['Dashboard', 'Wallet', 'eSIM'],
+  },
 ]
 
-const TABS = [
-  { id: 'all',    label: 'All Projects',    items: ALL },
-  { id: 'social', label: 'Social Media',    items: SOCIAL },
-  { id: 'data',   label: 'Data & Analytics',items: DATA },
-  { id: 'design', label: 'Design',          items: DESIGN },
-  { id: 'dev',    label: 'Development',     items: DEV },
-]
+const CSS = `
+.pw{margin-top:.5rem}
+.pw-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:1.6rem;align-items:stretch}
+.pw-card{position:relative;display:flex;flex-direction:column;gap:1.2rem;padding:1.4rem;border-radius:26px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(90% 70% at 50% 0%,rgba(37,99,235,.16),transparent 70%),#0b0b0d;overflow:hidden;transition:transform .4s cubic-bezier(.4,0,.2,1),border-color .3s,box-shadow .4s}
+.pw-card:hover{transform:translateY(-6px);border-color:rgba(122,167,255,.4);box-shadow:0 28px 70px rgba(0,0,0,.6)}
+.pw-frame{position:relative;border-radius:14px;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.55);cursor:pointer;flex:1;display:flex;flex-direction:column;min-height:0}
+.pw-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#1d1d20;border-bottom:1px solid rgba(255,255,255,.08)}
+.pw-bar i{width:9px;height:9px;border-radius:50%;background:#ff5f57}
+.pw-bar i:nth-child(2){background:#febc2e}.pw-bar i:nth-child(3){background:#28c840}
+.pw-bar span{margin-left:10px;padding:3px 12px;border-radius:999px;background:#0f0f11;font-size:.7rem;color:#9aa0ac}
+.pw-vid{display:block;width:100%;height:100%;object-fit:cover;background:#0a0a0a}
+.pw-card.browser .pw-frame{flex:none;margin-block:auto}
+.pw-card.browser .pw-vid{height:auto;aspect-ratio:16/10}
+.pw-cap{margin-top:auto}
+.pw-card.phone .pw-frame{width:min(100%,300px);margin:0 auto;border-radius:34px;padding:9px;background:#18181b;border:1px solid rgba(255,255,255,.18)}
+.pw-card.phone .pw-vid{border-radius:26px}
+.pw-card.phone .pw-notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:70px;height:6px;border-radius:6px;background:#050505;z-index:3}
+.pw-play{position:absolute;right:14px;bottom:14px;z-index:4;display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem .5rem .6rem;border-radius:999px;background:rgba(8,8,10,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .25s,transform .25s;font-family:inherit}
+.pw-play i{width:26px;height:26px;border-radius:50%;background:#2563eb;display:grid;place-items:center;font-size:.62rem;padding-left:2px}
+.pw-card:hover .pw-play{background:#2563eb}
+.pw-card:hover .pw-play i{background:#fff;color:#2563eb}
+.pw-cap h4{margin:0;font-size:1.2rem;font-weight:600;color:#fff}
+.pw-cap p{margin:.4rem 0 0;color:var(--text-muted,#909090);font-size:.92rem;line-height:1.65}
+.pw-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
+.pw-tags span{font-size:.68rem;padding:.22rem .65rem;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#d3d9e6}
+.pw-head{text-align:center;margin:4.6rem 0 2.2rem}
+.pw-head h3{margin:0;font-size:1.7rem;font-weight:600;color:#fff}
+.pw-head p{margin:.6rem auto 0;color:var(--text-muted,#909090);max-width:520px}
+@media(max-width:991px){.pw-grid{grid-template-columns:1fr}.pw-card.phone .pw-frame{width:min(100%,280px)}}
+@media (prefers-reduced-motion:reduce){.pw-card{transition:none}}
+`
 
-/* ─── shared overlay + icon styles ──────────────── */
-const overlayBase = {
-  position: 'absolute',
-  bottom: '-100%',
-  left: 0,
-  width: '100%',
-  zIndex: 3,
-  transition: '0.45s cubic-bezier(0.4, 0, 0.2, 1)',
-  background: 'linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.5) 60%, transparent 100%)',
-  padding: '24px 20px 20px',
-  pointerEvents: 'none',
-  textAlign: 'left',
-}
-const overlayVisible = { ...overlayBase, bottom: 0 }
-
-const iconWrap = {
-  position: 'absolute',
-  top: '12px',
-  right: '12px',
-  zIndex: 10,
-  width: '44px',
-  height: '44px',
-  borderRadius: '50%',
-  background: 'rgba(255,255,255,0.15)',
-  backdropFilter: 'blur(8px)',
-  border: '1px solid rgba(255,255,255,0.25)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  cursor: 'pointer',
-  transition: 'background 0.3s',
-}
-
-/* ─── video card ─────────────────────────────────── */
-function VideoCard({ project, colClass, onPlay }) {
-  const videoRef = useRef(null)
-  const [hovered, setHovered] = useState(false)
+function WalkCard({ w, onPlay }) {
+  const ref = useRef(null)
 
   useEffect(() => {
-    const el = videoRef.current
+    const el = ref.current
     if (!el) return
+    // React does not apply the `muted` prop while hydrating prerendered HTML, and browsers
+    // block un-muted autoplay, so set the property explicitly.
+    el.muted = true
     const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) el.play().catch(() => {})
-        else el.pause()
-      },
-      { rootMargin: '100px', threshold: 0.1 }
+      ([entry]) => { entry.isIntersecting ? el.play().catch(() => {}) : el.pause() },
+      { rootMargin: '100px', threshold: 0.2 }
     )
     obs.observe(el)
     return () => obs.disconnect()
   }, [])
 
   return (
-    <div className={colClass}>
-      <div
-        style={{ position: 'relative', overflow: 'hidden', borderRadius: '16px', cursor: 'pointer' }}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-      >
+    <article className={`pw-card ${w.kind}`}>
+      <div className="pw-frame" onClick={() => onPlay(w.src)} role="button" tabIndex={0}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onPlay(w.src)} aria-label={`Play: ${w.title}`}>
+        {w.kind === 'browser'
+          ? <div className="pw-bar"><i /><i /><i /><span>{w.url}</span></div>
+          : <span className="pw-notch" />}
         <video
-          ref={videoRef}
+          ref={ref}
+          className="pw-vid"
           loop
           muted
           playsInline
-          preload="metadata"
-          poster="assets/img/loading-placeholder.png"
-          style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s', transform: hovered ? 'scale(1.05)' : 'scale(1)' }}
+          preload="none"
+          suppressHydrationWarning
+          aria-label={w.title}
+          poster="/assets/img/loading-placeholder.png"
         >
-          <source src={project.src} type="video/mp4" />
+          <source src={w.src} type="video/mp4" />
         </video>
-
-        <div style={hovered ? overlayVisible : overlayBase}>
-          <div style={{ pointerEvents: 'auto' }}>
-            <button
-              className="btn btn-primary text-white rounded-pill py-2 px-3"
-              style={{ fontSize: '0.8rem', marginBottom: '10px', border: '1px solid rgba(255,255,255,0.3)' }}
-              onClick={() => onPlay({ src: project.src, type: 'video' })}
-            >
-              {project.label}
-            </button>
-            <h4 style={{ color: '#fff', marginBottom: '8px', fontSize: '1.1rem' }}>{project.title}</h4>
-            <button
-              onClick={() => onPlay({ src: project.src, type: 'video' })}
-              style={{ background: 'none', border: 'none', color: '#fff', padding: 0, cursor: 'pointer', fontSize: '0.9rem', fontWeight: 500, transition: 'color 0.3s' }}
-              onMouseEnter={e => e.target.style.color = '#3b82f6'}
-              onMouseLeave={e => e.target.style.color = '#fff'}
-            >
-              {project.action} <i className="fas fa-arrow-right ms-2"></i>
-            </button>
-          </div>
-        </div>
-
-        <div
-          style={iconWrap}
-          onClick={() => onPlay({ src: project.src, type: 'video' })}
-          onMouseEnter={e => e.currentTarget.style.background = 'rgba(37,99,235,0.8)'}
-          onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
-        >
-          <i className="fas fa-play" style={{ color: '#fff', fontSize: '14px', marginLeft: '2px' }}></i>
-        </div>
+        <span className="pw-play"><i className="fas fa-play" /> Watch full</span>
       </div>
-    </div>
+      <div className="pw-cap">
+        <h4>{w.title}</h4>
+        <p>{w.text}</p>
+        <div className="pw-tags">{w.tags.map((t) => <span key={t}>{t}</span>)}</div>
+      </div>
+    </article>
   )
 }
 
-/* ─── image card ─────────────────────────────────── */
-function ImgCard({ project, colClass, onView }) {
-  const [hovered, setHovered] = useState(false)
-
-  return (
-    <div className={colClass}>
-      <div
-        style={{ position: 'relative', overflow: 'hidden', borderRadius: '16px', cursor: 'pointer' }}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        onClick={() => onView({ src: project.src, type: 'image' })}
-      >
-        <img
-          src={project.src}
-          alt={project.title}
-          style={{ display: 'block', width: '100%', transition: 'transform 0.5s', transform: hovered ? 'scale(1.05)' : 'scale(1)' }}
-        />
-
-        <div style={hovered ? overlayVisible : overlayBase}>
-          <div style={{ pointerEvents: 'auto' }}>
-            <span
-              className="btn btn-primary text-white rounded-pill py-2 px-3"
-              style={{ fontSize: '0.8rem', marginBottom: '10px', border: '1px solid rgba(255,255,255,0.3)', display: 'inline-block' }}
-            >
-              {project.label}
-            </span>
-            <h4 style={{ color: '#fff', marginBottom: '8px', fontSize: '1.1rem' }}>{project.title}</h4>
-            <span style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 500 }}>
-              View Portfolio <i className="fas fa-arrow-right ms-2"></i>
-            </span>
-          </div>
-        </div>
-
-        <div
-          style={iconWrap}
-          onClick={(e) => { 
-            e.stopPropagation(); 
-            onView({ src: project.src, type: 'image' }); 
-          }}
-          onMouseEnter={e => e.currentTarget.style.background = 'rgba(37,99,235,0.8)'}
-          onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
-        >
-          <i className="fas fa-expand-alt" style={{ color: '#fff', fontSize: '14px' }}></i>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/* ─── "All" tab uses the original staggered grid ─── */
-function AllLayout({ items, onPlay }) {
-  const left  = items.slice(0, 8)
-  const right = items[8]
-
-  return (
-    <div className="row g-4">
-      <div className="col-xl-8">
-        <div className="row g-4">
-          {left.map((p, i) => (
-            p.type === 'video'
-              ? <VideoCard key={i} project={p} colClass={i === 0 ? 'col-12' : 'col-lg-6'} onPlay={onPlay} />
-              : <ImgCard   key={i} project={p} colClass={i === 0 ? 'col-12' : 'col-lg-6'} onView={onPlay} />
-          ))}
-        </div>
-      </div>
-
-      {right && (
-        <div className="col-xl-4">
-          <VideoCard project={right} colClass="col-12 h-100" onPlay={onPlay} />
-        </div>
-      )}
-    </div>
-  )
-}
-
-/* ─── main component ─────────────────────────────── */
 export default function Projects() {
-  const [activeTab, setActiveTab] = useState('all')
-  const [modalSrc, setModalSrc]   = useState(null)
-
-  const tab = TABS.find((t) => t.id === activeTab)
+  const [modalSrc, setModalSrc] = useState(null)
 
   return (
     <>
       <div className="container-fluid destination py-5" id="projects">
         <div className="container py-5">
-          <div className="mx-auto text-center mb-5 reveal" style={{ maxWidth: '700px' }}>
-            <h5 className="section-title px-3">Portfolio</h5>
-            <h1 className="mb-0">Our Recent Projects</h1>
-          </div>
+          <FeaturedWork />
 
-          <div className="tab-class text-center">
-            <ul className="nav nav-pills d-inline-flex justify-content-center mb-5 flex-wrap gap-2">
-              {TABS.map((t) => {
-                const isActive = activeTab === t.id
-                return (
-                  <li key={t.id} className="nav-item">
-                    <button
-                      onClick={() => setActiveTab(t.id)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        padding: '8px 22px',
-                        borderRadius: '999px',
-                        border: `2px solid ${isActive ? 'transparent' : '#2563eb'}`,
-                        background: isActive
-                          ? 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'
-                          : 'transparent',
-                        color: isActive ? '#fff' : '#2563eb',
-                        fontWeight: isActive ? 600 : 500,
-                        fontSize: '0.92rem',
-                        cursor: 'pointer',
-                        boxShadow: isActive ? '0 4px 14px rgba(37,99,235,0.35)' : 'none',
-                        transform: isActive ? 'translateY(-1px)' : 'none',
-                        transition: 'all 0.25s ease',
-                      }}
-                    >
-                      {isActive && (
-                        <span style={{ marginRight: '6px', fontSize: '0.75rem' }}>●</span>
-                      )}
-                      {t.label}
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-
-            <div className="tab-content">
-              {activeTab === 'all' ? (
-                <AllLayout items={tab.items} onPlay={setModalSrc} />
-              ) : (
-                <div className="row g-4">
-                  {tab.items.map((p, i) =>
-                    p.type === 'video'
-                      ? <VideoCard key={i} project={p} colClass="col-lg-6" onPlay={setModalSrc} />
-                      : <ImgCard   key={i} project={p} colClass="col-lg-6" onView={setModalSrc} />
-                  )}
-                </div>
-              )}
+          <style dangerouslySetInnerHTML={{ __html: CSS }} />
+          <div className="pw">
+            <div className="pw-head reveal">
+              <h3>Product walkthroughs</h3>
+              <p>Two platforms in motion: a storefront and a customer dashboard.</p>
+            </div>
+            <div className="pw-grid">
+              {WALKS.map((w) => <WalkCard key={w.src} w={w} onPlay={setModalSrc} />)}
             </div>
           </div>
         </div>
       </div>
 
-      {modalSrc && modalSrc.type === 'video' && (
-        <VideoModal src={modalSrc.src} onClose={() => setModalSrc(null)} />
-      )}
-
-      {modalSrc && modalSrc.type === 'image' && (
-        <div
-          onClick={() => setModalSrc(null)}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 9999,
-            background: 'rgba(0,0,0,0.92)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: '20px',
-            cursor: 'zoom-out',
-          }}
-        >
-          <button
-            onClick={() => setModalSrc(null)}
-            style={{
-              position: 'absolute', top: '16px', right: '16px',
-              background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.3)',
-              borderRadius: '50%', width: '44px', height: '44px',
-              color: '#fff', fontSize: '18px', cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}
-          >
-            <i className="fas fa-times"></i>
-          </button>
-          <img
-            src={modalSrc.src}
-            alt="Project preview"
-            onClick={e => e.stopPropagation()}
-            style={{
-              maxWidth: '100%', maxHeight: '90vh',
-              borderRadius: '12px', boxShadow: '0 25px 60px rgba(0,0,0,0.5)',
-              objectFit: 'contain', cursor: 'default',
-            }}
-          />
-        </div>
-      )}
+      {modalSrc && <VideoModal src={modalSrc} onClose={() => setModalSrc(null)} />}
     </>
   )
 }

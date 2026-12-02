@@ -2,18 +2,73 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Resourcexity | Future Tech Solutions</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <meta name="theme-color" content="#06091a" />
-    <meta
-      name="keywords"
-      content="web development Lagos, software development Nigeria, graphic design services, data analysis Nigeria, social media content creation, app development Lekki, website design Lagos, branding design Nigeria, hosting services Nigeria, email services Lagos, Resourcexity"
-    />
-    <meta
-      name="description"
-      content="Resourcexity is a leading tech company in Lekki, Lagos, Nigeria, offering custom web and software development, graphic design, branding, data analysis, social media content, and hosting services."
-    />
-    <link rel="icon" href="/assets/img/logo.png" />
+    <!-- ✅ FIX (PWA/iOS): lets the home-screen app run full-screen on iOS with the right name -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Resourcexity" />
+
+    <!--
+      ✅ FIX (PWA): capture the browser's install prompt EARLY.
+      Chrome can fire `beforeinstallprompt` before React has hydrated; if nobody
+      is listening yet the event is lost and the "Install" button never shows.
+      This tiny inline script stores it on window; usePWAInstall.js picks it up.
+    -->
+    <script>
+      window.__rxInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__rxInstallPrompt = e;
+        window.dispatchEvent(new Event('rx-install-ready'));
+      });
+    </script>
+
+    <!--
+      Title, description, canonical and social tags are NOT set here: each page
+      sets its own via <Seo /> and scripts/prerender.mjs writes them in place of
+      the marker below at build time. Setting defaults here would duplicate them.
+    -->
+    <!--app-head-->
+
+    <!-- ✅ FIX: manifest is now a plain file (vite-plugin-pwa removed) -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Favicons (files live in /public) -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Business structured data (static so crawlers see it without running JS) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "@id": "https://resourcexity.com/#business",
+        "name": "Resourcexity",
+        "alternateName": "Resourcexity Future Tech Solutions",
+        "url": "https://resourcexity.com/",
+        "logo": "https://resourcexity.com/favicon-512.png",
+        "image": "https://resourcexity.com/og-image.png",
+        "description": "Custom web and software development, branding, graphic design, data analysis, social media content and hosting services.",
+        "slogan": "A new dawn of innovation",
+        "sameAs": [
+          "https://www.facebook.com/resourcexity/",
+          "https://www.instagram.com/resourcexity/"
+        ],
+        "email": "resourcexity@gmail.com",
+        "telephone": "+2348037654168",
+        "knowsAbout": [
+          "Web development",
+          "Software development",
+          "Graphic design",
+          "Branding",
+          "Data analysis",
+          "Social media content",
+          "Web hosting"
+        ]
+      }
+    </script>
 
     <!-- Google Fonts: Orbitron + Syne + DM Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import Spinner from '../components/Spinner.jsx'
+// ✅ FIX: Spinner import removed (see below)
 import Navbar from '../components/Navbar.jsx'
 import Hero from '../components/Hero.jsx'
+import TrustStrip from '../components/TrustStrip.jsx'
+import Polish from '../components/Polish.jsx'
 import About from '../components/About.jsx'
 import Services from '../components/Services.jsx'
 import Process from '../components/Process.jsx'
@@ -12,6 +13,7 @@ import Testimonials from '../components/Testimonials.jsx'
 import Counter from '../components/Counter.jsx'
 import Contact from '../components/Contact.jsx'
 import Footer from '../components/Footer.jsx'
+import Seo from '../components/Seo.jsx'
 
 function useScrollReveal() {
   useEffect(() => {
@@ -60,22 +62,34 @@ export default function Home() {
 
   return (
     <>
-      <Spinner />
-      <Navbar />
+      <Seo
+        title="Resourcexity | Web & Software Development"
+        description="Resourcexity is a tech company offering custom web and software development, branding, graphic design, social media content and hosting."
+        path="/"
+      />
+      {/* ✅ FIX: <Spinner /> REMOVED. It was baked into the prerendered HTML at full
+          opacity, so every visitor saw a blank dark screen until JS loaded + 400ms
+          (hurts LCP / Core Web Vitals). The page is already prerendered, so a
+          loading spinner is not needed. */}
+      <Navbar isHome />
+      <Polish />
       <div className="container-fluid position-relative p-0" style={{ paddingTop: '72px' }}>
         <Hero />
       </div>
+      <TrustStrip />
       <About />
+      <Projects />
       <Services />
       <Process />
       <WhyUs />
-      <Projects />
       <Testimonials />
       <Counter />
       <Contact />
       <Footer />
 
-      <style>{`
+      {/* ✅ FIX (hydration + broken CSS): React escapes text children on the server, so quotes/&lt;/&gt; in <style> text became &#x27; etc.
+                Browsers do not decode entities inside <style>, so server text != client text (React errors #418/#423/#425). dangerouslySetInnerHTML keeps the CSS exact. */}
+            <style dangerouslySetInnerHTML={{ __html: `
         .view-pricing-fab {
           position: fixed;
           left: 30px;
@@ -108,10 +122,10 @@ export default function Home() {
             font-size: 0.8rem;
           }
         }
-      `}</style>
-      <Link to="/pricing" className="view-pricing-fab">
+      ` }} />
+      <a href="/pricing" className="view-pricing-fab">
         <i className="fas fa-tags"></i> View Pricing
-      </Link>
+      </a>
     </>
   )
 }

@@ -43,7 +43,7 @@ export default function WhyUs() {
       <div className="container py-5">
         <div className="mx-auto text-center mb-5 reveal" style={{ maxWidth: '700px' }}>
           <h5 className="section-title px-3">Why Choose Us</h5>
-          <h1 className="mb-0">We Deliver Excellence</h1>
+          <h2 className="h1 mb-0">We Deliver Excellence</h2>
         </div>
         <div className="row g-4">
           {features.map((f, i) => (

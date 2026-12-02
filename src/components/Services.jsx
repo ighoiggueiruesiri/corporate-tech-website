@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 
 const services = [
   {
-    img: 'assets/img/packages-4.png',
+    img: '/assets/img/packages-4.png',
     alt: 'Social Media Content',
     badges: [
       { icon: 'fa-globe', label: 'Global Reach' },
@@ -14,7 +14,7 @@ const services = [
     desc: "Elevate your tech company's online presence with our tailored social media content package. Engaging posts, graphics, and strategies optimized for LinkedIn, X, and Instagram.",
   },
   {
-    img: 'assets/img/packages-2.png',
+    img: '/assets/img/packages-2.png',
     alt: 'Data Analysis',
     badges: [
       { icon: 'fa-chart-bar', label: 'Insights' },
@@ -26,7 +26,7 @@ const services = [
     desc: 'Elevate your decision-making with our comprehensive data analysis package. In-depth insights, visualizations, and strategies using advanced tools to turn data into actionable intelligence.',
   },
   {
-    img: 'assets/img/packages-3.png',
+    img: '/assets/img/packages-3.png',
     alt: 'Graphic Design',
     badges: [
       { icon: 'fa-paint-brush', label: 'Visuals' },
@@ -38,7 +38,7 @@ const services = [
     desc: "Transform your company's branding with our expert graphic design package. Stunning visuals, logos, and marketing materials using cutting-edge tools to captivate your audience.",
   },
   {
-    img: 'assets/img/packages-5.png',
+    img: '/assets/img/packages-5.png',
     alt: 'Hosting & Email',
     badges: [
       { icon: 'fa-server', label: 'Infrastructure' },
@@ -50,7 +50,7 @@ const services = [
     desc: 'Empower your business with robust hosting and email creation. Secure, scalable hosting solutions and custom email setups for seamless online operations.',
   },
   {
-    img: 'assets/img/packages-1.png',
+    img: '/assets/img/packages-1.png',
     alt: 'Web & Software Development',
     badges: [
       { icon: 'fa-code', label: 'Custom' },
@@ -121,18 +121,20 @@ export default function Services() {
         >
           <div>
             <h5 className="section-title px-3">Services</h5>
-            <h1 className="mb-0">What We Offer</h1>
+            <h2 className="h1 mb-0">What We Offer</h2>
           </div>
           <div className="d-flex gap-2">
             <button
               onClick={() => { goPrev(); stopTimer(); startTimer() }}
               style={arrowStyle}
+              aria-label="Previous service"
             >
               <i className="fas fa-chevron-left"></i>
             </button>
             <button
               onClick={() => { goNext(); stopTimer(); startTimer() }}
               style={arrowStyle}
+              aria-label="Next service"
             >
               <i className="fas fa-chevron-right"></i>
             </button>
@@ -166,6 +168,7 @@ export default function Services() {
             <button
               key={i}
               onClick={() => { setCurrent(i); stopTimer(); startTimer() }}
+              aria-label={`Go to slide ${i + 1}`}
               style={{
                 width: current === i ? '28px' : '8px',
                 height: '8px',
@@ -220,6 +223,8 @@ function ServiceCard({ s, cols, gap, onBook }) {
         <img
           src={s.img}
           alt={s.alt}
+          loading="lazy"
+          decoding="async"
           style={{ width: '100%', height: '200px', objectFit: 'cover', display: 'block' }}
         />
         {/* Badge bar */}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
-export default function Navbar() {
+// ✅ FIX: `isHome` is now a prop (Home passes it) instead of reading the URL through the old router library.
+export default function Navbar({ isHome = false }) {
   const [sticky, setSticky] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -24,9 +25,10 @@ export default function Navbar() {
   const navClass = `navbar navbar-expand-lg navbar-light fixed-top px-4 px-lg-5 py-3 py-lg-0${sticky ? ' sticky-top' : ''}`
 
   return (
-    <nav className={navClass}>
-      <a href="/" className="navbar-brand p-0" onClick={(e) => scrollTo(e, '/')}>
-        <img src="assets/img/logo.png" alt="Resourcexity Logo" style={{ maxHeight: sticky ? '48px' : '58px', transition: 'all 0.35s' }} />
+    <nav className={navClass} aria-label="Main">
+      {/* On other pages the logo is a normal link home; on Home it scrolls to top */}
+      <a href="/" className="navbar-brand p-0" onClick={isHome ? (e) => scrollTo(e, '/') : undefined}>
+        <img src="/assets/img/logo.png" alt="Resourcexity Logo" style={{ maxHeight: sticky ? '48px' : '58px', transition: 'all 0.35s' }} />
       </a>
 
       <button
@@ -34,6 +36,7 @@ export default function Navbar() {
         type="button"
         onClick={() => setMenuOpen(!menuOpen)}
         aria-expanded={menuOpen}
+        aria-label="Toggle navigation"
       >
         <span className="fa fa-bars"></span>
       </button>
@@ -50,13 +53,14 @@ export default function Navbar() {
           ].map(({ label, id }) => (
             <a
               key={id}
-              href={id === '/' ? '/' : `#${id}`}
+              href={id === '/' ? '/' : isHome ? `#${id}` : `/#${id}`}
               className="nav-item nav-link"
-              onClick={(e) => scrollTo(e, id)}
+              onClick={isHome ? (e) => scrollTo(e, id) : undefined}
             >
               {label}
             </a>
           ))}
+          
         </div>
       </div>
     </nav>

@@ -1,4 +1,4 @@
-import { usePWAInstall } from "../hooks/usePwaInstall"
+import { usePWAInstall } from "../hooks/usePWAInstall"
 
 const S = {
   banner: {
@@ -162,11 +162,13 @@ export default function PWAInstallBanner() {
 
   return (
     <>
-      <style>{keyframes}</style>
+      {/* ✅ FIX (hydration + broken CSS): React escapes text children on the server, so quotes/&lt;/&gt; in <style> text became &#x27; etc.
+                Browsers do not decode entities inside <style>, so server text != client text (React errors #418/#423/#425). dangerouslySetInnerHTML keeps the CSS exact. */}
+            <style dangerouslySetInnerHTML={{ __html: keyframes }} />
 
       {/* ── Android / Chrome native prompt ── */}
       {isInstallable && (
-        <div style={S.banner} role="banner">
+        <div style={S.banner} role="region" aria-label="Install app">
           <div style={S.left}>
             <div style={S.iconWrap}>
               {/* Simple R logo in SVG */}
@@ -204,7 +206,7 @@ export default function PWAInstallBanner() {
 
       {/* ── iOS manual guide ── */}
       {showIOSGuide && (
-        <div style={S.iosCard} role="banner">
+        <div style={S.iosCard} role="region" aria-label="Install app">
           <div style={S.iosHeader}>
             <p style={S.iosTitle}>Install Resourcexity</p>
             <button

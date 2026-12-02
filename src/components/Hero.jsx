@@ -2,22 +2,23 @@ import { useState, useEffect, useCallback } from 'react'
 
 const slides = [
   {
-    img: 'assets/img/carousel-2.jpg',
-    alt: 'Creative Tech Solutions',
-    tag: 'We Provide',
-    heading: 'CREATIVE IDEAS',
-    desc: 'From Web/Software Development to Design/Branding, we offer the very best custom-tailored products at affordable cost, with superb ongoing support.',
+    img: '/assets/img/carousel-2.jpg',
+    alt: 'Resourcexity web and software development',
+    tag: 'Trusted Tech Partner',
+    heading: 'Web & Software Development',
+    desc: 'From custom websites and apps to design and branding, we build the very best tailor-made digital products for businesses and personal brands, at affordable cost and with superb ongoing support.',
+    long: true,
   },
   {
-    img: 'assets/img/carousel-1.jpg',
-    alt: 'Tech Services Nigeria',
+    img: '/assets/img/carousel-1.jpg',
+    alt: 'Tech Services',
     tag: 'Explore',
     heading: 'TECH SERVICES',
     desc: 'With professional and experienced personnel, we help solve digital needs and deliver innovative solutions that empower your brand to thrive in the digital landscape.',
   },
   {
-    img: 'assets/img/carousel-3.jpg',
-    alt: 'Web Development Experts Lagos',
+    img: '/assets/img/carousel-3.jpg',
+    alt: 'Web Development Experts',
     tag: "We're",
     heading: 'DEV EXPERTS',
     desc: 'Transform your business by crafting stunning, responsive websites tailored to elevate your brand and deeply engage your target audience.',
@@ -82,12 +83,23 @@ export default function Hero() {
                 src={slide.img}
                 className="img-fluid"
                 alt={slide.alt}
+                // First slide is the largest visible element on load, so load it
+                // first; the others can wait.
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'auto'}
                 style={{ height: '100vh', width: '100%', objectFit: 'cover' }}
               />
               <div className="carousel-caption">
                 <div className="p-3" style={{ maxWidth: '860px' }}>
                   <div className="carousel-tag">{slide.tag}</div>
-                  <h1 className="display-2 text-capitalize mb-4">{slide.heading}</h1>
+                  {/* Only the first slide is the page's <h1>; the rest are <h2> */}
+                  {i === 0 ? (
+                    <h1 className={`display-2 text-capitalize mb-4${slide.long ? ' hero-title-long' : ''}`}>
+                      {slide.heading}
+                    </h1>
+                  ) : (
+                    <h2 className="display-2 text-capitalize mb-4">{slide.heading}</h2>
+                  )}
                   <p className="mb-5">{slide.desc}</p>
                   <div className="btn-group-hero d-flex align-items-center justify-content-center flex-wrap gap-3">
                     <button

@@ -1,9 +1,5 @@
-import { useNavigate } from 'react-router-dom'
-
 export default function About() {
 
-  const navigate = useNavigate()
-  
   const features = [
     'Graphics Design',
     'Social Media Content',
@@ -21,20 +17,22 @@ export default function About() {
           <div className="col-lg-5 reveal">
             <div className="h-100" style={{ borderRadius: '16px', overflow: 'hidden' }}>
               <img
-                src="assets/img/about-img.jpg"
+                src="/assets/img/about-img.jpg"
                 className="img-fluid w-100 h-100"
                 style={{ objectFit: 'cover', borderRadius: '16px' }}
-                alt="Resourcexity Team"
+                loading="lazy"
+                decoding="async"
+                alt="Resourcexity team at work"
               />
             </div>
           </div>
 
           <div className="col-lg-7 reveal reveal-delay-2">
             <h5 className="section-about-title pe-3">About Us</h5>
-            <h1 className="mb-4">Welcome to <span className="text-primary">Resourcexity</span></h1>
+            <h2 className="h1 mb-4">Welcome to <span className="text-primary">Resourcexity</span></h2>
             <p className="mb-4">
-              With years of experience, our team of experts is what you need to take your business to
-              the next level. We provide your brand with the services needed for building a strong
+              Our team of experts helps businesses take their
+              brand to the next level. We provide the services needed for building a strong
               online presence.
             </p>
             <p className="mb-4">
@@ -68,12 +66,9 @@ export default function About() {
               >
                 <i className="fab fa-whatsapp me-2"></i> Chat Us
               </a>
-              <button
-                className="btn btn-outline-primary py-3 px-5"
-                onClick={() => navigate('/portfolio')}
-              >
+              <a className="btn btn-outline-primary py-3 px-5" href="/portfolio">
                 <i className="fas fa-briefcase me-2"></i> View Portfolio
-              </button>
+              </a>
 
             </div>
           </div>

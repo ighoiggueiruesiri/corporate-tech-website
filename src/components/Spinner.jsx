@@ -4,7 +4,7 @@ export default function Spinner() {
   const [visible, setVisible] = useState(true)
 
   useEffect(() => {
-    const timer = setTimeout(() => setVisible(false), 800)
+    const timer = setTimeout(() => setVisible(false), 400)
     return () => clearTimeout(timer)
   }, [])
 
@@ -35,7 +35,7 @@ export default function Spinner() {
         style={{ width: '3rem', height: '3rem' }}
         role="status"
       >
-        <span className="sr-only">Loading...</span>
+        <span className="visually-hidden">Loading...</span>
       </div>
     </div>
   )

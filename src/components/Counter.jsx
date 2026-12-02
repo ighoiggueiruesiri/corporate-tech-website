@@ -8,9 +8,13 @@ const stats = [
 ]
 
 function AnimatedCounter({ target, suffix }) {
-  const [value, setValue] = useState(0)
+  // Start at the real number so the prerendered HTML (and crawlers) see it;
+  // the effect below resets to 0 in the browser so the count-up can play.
+  const [value, setValue] = useState(target)
   const [started, setStarted] = useState(false)
   const ref = useRef(null)
+
+  useEffect(() => { setValue(0) }, [])
 
   useEffect(() => {
     if (!ref.current) return
@@ -38,10 +42,14 @@ function AnimatedCounter({ target, suffix }) {
   }, [target, started])
 
   return (
-    <h2 className="display-4 fw-bold mb-2" ref={ref}>
+    <div
+      className="display-4 fw-bold mb-2"
+      ref={ref}
+      style={{ fontFamily: "'Orbitron', sans-serif" }}
+    >
       <span className="counter-value">{value}</span>
       {suffix}
-    </h2>
+    </div>
   )
 }
 
@@ -51,9 +59,9 @@ export default function Counter() {
       <div className="container py-5" style={{ position: 'relative', zIndex: 2 }}>
         <div className="mx-auto text-center mb-5 reveal" style={{ maxWidth: '700px' }}>
           <h5 className="section-title px-3">Achievements</h5>
-          <h1 className="mb-0" style={{ color: '#fff' }}>
+          <h2 className="h1 mb-0" style={{ color: '#fff' }}>
             By the Numbers
-          </h1>
+          </h2>
         </div>
         <div className="row g-5 justify-content-center">
           {stats.map((s, i) => (

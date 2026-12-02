@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import Seo from '../components/Seo.jsx'
+import { EmailLink } from '../components/Email.jsx' // ✅ FIX: hydration-safe e-mail
 
 /* ============================================================
    EXCHANGE RATE — edit this one value to update every price
@@ -135,7 +136,95 @@ const RETAINERS = [
   }
 ]
 
+/* ============================================================
+   SUPPORT & MAINTENANCE — PLACEHOLDER FIGURES
+   These amounts are NOT from the Resourcexity pricing sheet.
+   Replace them with your real rates before publishing.
+   Yearly = monthly x (12 - YEARLY_FREE_MONTHS).
+   ============================================================ */
+const YEARLY_FREE_MONTHS = 2
+
+const SUPPORT_PLANS = [
+  {
+    title: 'Care Essential',
+    desc: 'Keeps a simple site secure, online and up to date.',
+    monthly: 50000,
+    features: [
+      'Uptime monitoring and security updates',
+      'Monthly backup of site and database',
+      '1 hour of content edits per month',
+      'Email support, 48-hour response'
+    ],
+    highlighted: false
+  },
+  {
+    title: 'Care Business',
+    desc: 'For sites that bring in leads or sales and cannot afford downtime.',
+    monthly: 80000,
+    features: [
+      'Everything in Essential',
+      'Weekly backups and speed monitoring',
+      '4 hours of edits or small improvements per month',
+      'WhatsApp and email support, 24-hour response'
+    ],
+    highlighted: true
+  },
+  {
+    title: 'Care Priority',
+    desc: 'Hands-on technical partner for stores, portals and web apps.',
+    monthly: 150000,
+    features: [
+      'Everything in Business',
+      'Daily backups and malware scanning',
+      '10 hours of development time per month',
+      'Priority support, 4-hour response',
+      'Monthly performance and traffic report'
+    ],
+    highlighted: false
+  }
+]
+
+const ONE_TIME_FIXES = [
+  {
+    name: 'Bug or broken page fix',
+    desc: 'Broken layouts, forms not sending, links or pages not loading.',
+    priceMin: 30000,
+    priceMax: 45000
+  },
+  {
+    name: 'Content or page update',
+    desc: 'Text, image, pricing or product changes on an existing site.',
+    priceMin: 30000,
+    priceMax: 70000
+  },
+  {
+    name: 'Speed optimization',
+    desc: 'Image compression, caching and cleanup for slow-loading sites.',
+    priceMin: 80000,
+    priceMax: 150000
+  },
+  {
+    name: 'Payment gateway fix',
+    desc: 'Repair or reconfigure Paystack, Flutterwave or Monnify checkout.',
+    priceMin: 100000,
+    priceMax: 2500000
+  },
+  {
+    name: 'Hosting or domain migration',
+    desc: 'Move your site to new hosting with minimal downtime.',
+    priceMin: 50000,
+    priceMax: 100000
+  }
+]
+
+const HOURLY_RATE = 8000
+
 const NOTES = [
+  {
+    label: 'Support',
+    title: 'Support plans & fixes',
+    body: 'Retainer hours do not roll over. Work beyond a plan\'s monthly allowance, and one-time fixes, are billed at the listed rate or the hourly rate after a quote is approved.'
+  },
   {
     label: 'Renewals',
     title: 'Annual renewals',
@@ -144,7 +233,7 @@ const NOTES = [
   {
     label: 'Payment',
     title: 'Payment terms',
-    body: 'Standard projects require a 60% upfront deposit to initiate development, with the remaining 40% due upon client approval prior to launch.'
+    body: 'Standard projects require a 70% upfront deposit to initiate development, with the remaining 30% due upon client approval prior to launch.'
   },
   {
     label: 'Content',
@@ -163,6 +252,27 @@ const NOTES = [
   }
 ]
 
+/* Structured data for the web packages (built from the data above) */
+const PRICING_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'OfferCatalog',
+  name: 'Resourcexity web development packages',
+  url: 'https://resourcexity.com/pricing',
+  itemListElement: WEB_PACKAGES.map((pkg) => ({
+    '@type': 'Offer',
+    name: pkg.title,
+    description: pkg.desc,
+    priceCurrency: 'NGN',
+    priceSpecification: {
+      '@type': 'PriceSpecification',
+      priceCurrency: 'NGN',
+      minPrice: pkg.priceMin,
+      ...(pkg.priceMax ? { maxPrice: pkg.priceMax } : {})
+    },
+    itemOffered: { '@type': 'Service', name: pkg.title }
+  }))
+}
+
 /* ============================================================
    CURRENCY HELPERS
    ============================================================ */
@@ -180,11 +290,10 @@ function formatAmount(amountNGN, currency) {
       maximumFractionDigits: 0
     }).format(Math.round(value))
   }
-  return new Intl.NumberFormat('en-NG', {
-    style: 'currency',
-    currency: 'NGN',
-    maximumFractionDigits: 0
-  }).format(Math.round(value))
+  // ✅ FIX (hydration): 'en-NG' currency output differs between Node (build) and
+  // some browsers/ICU versions ("₦150,000" vs "NGN 150,000"). Build the string
+  // ourselves from a fixed locale so server and browser ALWAYS match.
+  return '₦' + new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(value))
 }
 
 function formatRange(min, max, currency) {
@@ -198,6 +307,7 @@ function formatRange(min, max, currency) {
 
 export default function Pricing() {
   const [currency, setCurrency] = useState('NGN')
+  const [billing, setBilling] = useState('monthly')
   const rootRef = useRef(null)
 
   useEffect(() => {
@@ -218,22 +328,30 @@ export default function Pricing() {
 
   return (
     <div className="rx-pricing" ref={rootRef}>
-      <style>{styles}</style>
+      <Seo
+        title="Pricing | Web, Software & Design Packages | Resourcexity"
+        description="Transparent pricing for websites, e-commerce stores, custom web apps, graphic design and monthly support retainers from Resourcexity in Lagos."
+        path="/pricing"
+        jsonLd={PRICING_JSON_LD}
+      />
+      {/* ✅ FIX (hydration + broken CSS): React escapes text children on the server, so quotes/&lt;/&gt; in <style> text became &#x27; etc.
+                Browsers do not decode entities inside <style>, so server text != client text (React errors #418/#423/#425). dangerouslySetInnerHTML keeps the CSS exact. */}
+            <style dangerouslySetInnerHTML={{ __html: styles }} />
 
       <div className="rx-container">
 
         {/* BACK TO HOME */}
-        <Link to="/" className="rx-back-link reveal">
+        <a href="/" className="rx-back-link reveal">
           <i className="fas fa-arrow-left"></i> Back to Home
-        </Link>
+        </a>
 
         {/* HEADER */}
         <div className="rx-header reveal">
           <div>
             <span className="section-title">Detailed Product Breakdown</span>
-            <h2 className="rx-title">
+            <h1 className="rx-title">
               Transparent pricing, <span>built for your scale</span>
-            </h2>
+            </h1>
             <p className="rx-subtitle">
               Every package below reflects real scope and real deliverables —
               no placeholder figures, no guesswork.
@@ -254,7 +372,7 @@ export default function Pricing() {
               <i className="fas fa-chevron-down"></i>
             </div>
             {currency === 'USD' && (
-              <span className="rx-rate-note">Converted at ₦{NGN_PER_USD.toLocaleString()} / $1</span>
+              <span className="rx-rate-note">Converted at ₦{NGN_PER_USD.toLocaleString('en-US')} / $1</span>
             )}
           </div>
         </div>
@@ -332,7 +450,7 @@ export default function Pricing() {
           </div>
 
           {/* Retainers */}
-          <div className="rx-retainers">
+          {/*<div className="rx-retainers">
             <h4 className="rx-block-title">Monthly creative retainers</h4>
             {RETAINERS.map((r, i) => (
               <div
@@ -356,6 +474,105 @@ export default function Pricing() {
                 </ul>
               </div>
             ))}
+          </div>*/}
+        </div>
+
+        {/* WEBSITE CARE & SUPPORT */}
+        <div className="rx-section-head reveal">
+          <span className="rx-eyebrow">Website Care &amp; Support</span>
+          <h3>Ongoing retainers, or one-time fixes.</h3>
+        </div>
+
+        <div className="rx-support-intro reveal">
+          <p>
+            Keep your site secure and up to date on a retainer, or pay only
+            when something needs fixing. Yearly billing gives you{' '}
+            {YEARLY_FREE_MONTHS} months free.
+          </p>
+          <div className="rx-toggle" role="tablist" aria-label="Billing period">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={billing === 'monthly'}
+              className={billing === 'monthly' ? 'active' : ''}
+              onClick={() => setBilling('monthly')}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={billing === 'yearly'}
+              className={billing === 'yearly' ? 'active' : ''}
+              onClick={() => setBilling('yearly')}
+            >
+              Yearly <em>Save {YEARLY_FREE_MONTHS} months</em>
+            </button>
+          </div>
+        </div>
+
+        <div className="rx-support-grid">
+          {SUPPORT_PLANS.map((plan, i) => {
+            const yearly = plan.monthly * (12 - YEARLY_FREE_MONTHS)
+            return (
+              <div
+                key={plan.title}
+                className={`rx-retainer-card reveal reveal-delay-${i + 1} ${plan.highlighted ? 'rx-retainer-highlight' : ''}`}
+              >
+                {plan.highlighted && <span className="rx-badge">Most Popular</span>}
+                <h5>{plan.title}</h5>
+                <p className="rx-desc rx-plan-desc">{plan.desc}</p>
+                <div className="rx-retainer-price">
+                  <span>
+                    {formatAmount(billing === 'yearly' ? yearly : plan.monthly, currency)}
+                  </span>
+                  <small>{billing === 'yearly' ? '/ year' : '/ month'}</small>
+                </div>
+                {billing === 'yearly' && (
+                  <p className="rx-yearly-note">
+                    That is {formatAmount(Math.round(yearly / 12), currency)} / month,
+                    versus {formatAmount(plan.monthly * 12, currency)} billed monthly.
+                  </p>
+                )}
+                <hr />
+                <ul className="rx-features">
+                  {plan.features.map((f, idx) => (
+                    <li key={idx}>
+                      <i className="fas fa-check"></i>
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="rx-card-cta">
+                  <a href="#pf-contact" className="btn btn-light">
+                    Start this plan <i className="fas fa-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="rx-fixes reveal">
+          <div className="rx-fixes-head">
+            <h4 className="rx-block-title">One-time fixes</h4>
+            <p>
+              No retainer needed. Quoted per job, with an hourly rate of{' '}
+              <strong>{formatAmount(HOURLY_RATE, currency)}</strong> for anything not listed.
+            </p>
+          </div>
+          <div className="rx-asset-list">
+            {ONE_TIME_FIXES.map((fix) => (
+              <div className="rx-asset-row" key={fix.name}>
+                <div>
+                  <span className="rx-asset-name">{fix.name}</span>
+                  <span className="rx-asset-desc">{fix.desc}</span>
+                </div>
+                <span className="rx-asset-price">
+                  {formatRange(fix.priceMin, fix.priceMax, currency)}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -376,18 +593,17 @@ export default function Pricing() {
         </div>
 
         {/* CTA */}
-        <div className="rx-cta reveal">
+        <div className="rx-cta reveal" id="pf-contact">
           <div>
             <h3>Let's build your competitive advantage.</h3>
             <p>Every project starts with a conversation about scope, not a form.</p>
           </div>
           <div className="rx-cta-contact">
-            <a href="https://www.resourcexity.com" target="_blank" rel="noreferrer">
-              <i className="fas fa-globe"></i> www.resourcexity.com
+            <a href="https://resourcexity.com" target="_blank" rel="noreferrer">
+              <i className="fas fa-globe"></i> resourcexity.com
             </a>
-            <a href="mailto:resourcexity@gmail.com">
-              <i className="fas fa-envelope"></i> resourcexity@gmail.com
-            </a>
+            {/* ✅ FIX: hydration-safe e-mail (see Email.jsx) */}
+            <EmailLink address="resourcexity@gmail.com"><i className="fas fa-envelope"></i></EmailLink>
             <a href="tel:+2348037654168">
               <i className="fas fa-phone"></i> +234-8037654168
             </a>
@@ -732,7 +948,7 @@ const styles = `
 /* --- branding section --- */
 .rx-branding-grid {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
+  grid-template-columns: 1fr;
   gap: 2rem;
   align-items: start;
 }
@@ -837,6 +1053,92 @@ const styles = `
 }
 .rx-retainer-card .rx-features { margin-bottom: 0; }
 
+/* --- website care & support --- */
+.rx-support-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin: -0.6rem 0 2.4rem;
+}
+.rx-support-intro p {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  max-width: 560px;
+  margin: 0;
+}
+.rx-toggle {
+  display: inline-flex;
+  padding: 4px;
+  background: #111111;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-pill);
+}
+.rx-toggle button {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 0.6rem 1.3rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.rx-toggle button em {
+  font-style: normal;
+  font-size: 0.68rem;
+  margin-left: 0.4rem;
+  opacity: 0.8;
+}
+.rx-toggle button.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-glow));
+  color: #fff;
+}
+.rx-toggle button:not(.active):hover { color: var(--white); }
+
+.rx-support-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1.75rem;
+  align-items: stretch;
+}
+.rx-support-grid .rx-retainer-card {
+  display: flex;
+  flex-direction: column;
+  padding: 2.1rem 1.9rem;
+}
+.rx-plan-desc { margin-bottom: 1.2rem; }
+.rx-yearly-note {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: -0.3rem 0 1.1rem;
+}
+
+.rx-fixes { margin-top: 3.5rem; }
+.rx-fixes-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+.rx-fixes-head .rx-block-title { margin: 0; }
+.rx-fixes-head p {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+.rx-fixes-head strong { color: var(--white); }
+
 /* --- notes --- */
 .rx-notes-grid {
   display: grid;
@@ -879,6 +1181,7 @@ const styles = `
 
 /* --- final CTA --- */
 .rx-cta {
+  scroll-margin-top: 2rem;
   margin-top: 5rem;
   padding: 2.6rem 2.4rem;
   background: linear-gradient(135deg, rgba(19,53,123,0.22), rgba(8,8,8,0.4));

@@ -1,6 +1,31 @@
 import { useState, useEffect } from 'react'
 
 const DISMISS_KEY = 'rxty-pwa-dismissed'
+const DISMISS_DAYS = 7
+
+// ✅ FIX: dismissal used to last only one session (sessionStorage), so the banner
+// came back on every visit. Now it stays hidden for 7 days. Wrapped in try/catch
+// because storage can be blocked (private mode, strict browsers).
+function isDismissed() {
+  try {
+    const t = Number(localStorage.getItem(DISMISS_KEY))
+    return t && Date.now() - t < DISMISS_DAYS * 86400000
+  } catch { return false }
+}
+function rememberDismiss() {
+  try { localStorage.setItem(DISMISS_KEY, String(Date.now())) } catch { /* ignore */ }
+}
+
+// ✅ FIX: old check matched any iPhone/iPad UA, including Chrome/Firefox/in-app
+// browsers (where "tap Share at the bottom of Safari" is wrong) and it MISSED
+// iPads (they report as "Macintosh"). Now: real iOS Safari only.
+function isIOSSafari() {
+  const ua = navigator.userAgent
+  const iPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
+  const isIOS = /iphone|ipad|ipod/i.test(ua) || iPadOS
+  const otherBrowser = /crios|fxios|edgios|opios|gsa|fban|fbav|instagram|line\//i.test(ua)
+  return isIOS && !otherBrowser
+}
 
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState(null)
@@ -8,65 +33,57 @@ export function usePWAInstall() {
   const [showIOSGuide,   setShowIOSGuide]   = useState(false)
 
   useEffect(() => {
-    // Don't show again if user already dismissed this session
-    if (sessionStorage.getItem(DISMISS_KEY)) return
+    if (isDismissed()) return
 
-    // If already running as installed PWA, do nothing
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       window.navigator.standalone === true
     if (isStandalone) return
 
-    // iOS — no beforeinstallprompt, show manual guide instead
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
-    if (isIOS) {
-      // Small delay so the page renders first
+    if (isIOSSafari()) {
       const t = setTimeout(() => setShowIOSGuide(true), 3000)
       return () => clearTimeout(t)
     }
 
-    // Android / Chrome / Edge — capture the native prompt
-    const onBeforeInstall = (e) => {
-      e.preventDefault()
-      setDeferredPrompt(e)
-      setIsInstallable(true)
-    }
+    // ✅ FIX: pick up a prompt that fired BEFORE hydration (captured by the
+    // inline script in index.html), then keep listening for later ones.
+    const adopt = (e) => { setDeferredPrompt(e); setIsInstallable(true) }
+    if (window.__rxInstallPrompt) adopt(window.__rxInstallPrompt)
 
+    const onReady = () => window.__rxInstallPrompt && adopt(window.__rxInstallPrompt)
     const onInstalled = () => {
+      window.__rxInstallPrompt = null
       setIsInstallable(false)
       setDeferredPrompt(null)
     }
 
-    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    window.addEventListener('rx-install-ready', onReady)
     window.addEventListener('appinstalled', onInstalled)
-
     return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+      window.removeEventListener('rx-install-ready', onReady)
       window.removeEventListener('appinstalled', onInstalled)
     }
   }, [])
 
-  /** Trigger the native install prompt */
   const promptInstall = async () => {
     if (!deferredPrompt) return
     deferredPrompt.prompt()
     const { outcome } = await deferredPrompt.userChoice
-    if (outcome === 'accepted') {
-      setIsInstallable(false)
-      setDeferredPrompt(null)
-    }
+    // A prompt can only be used once, so clear it either way
+    window.__rxInstallPrompt = null
+    setDeferredPrompt(null)
+    setIsInstallable(false)
+    if (outcome !== 'accepted') rememberDismiss()
   }
 
-  /** Dismiss the Android banner for this session */
   const dismissInstall = () => {
-    sessionStorage.setItem(DISMISS_KEY, '1')
+    rememberDismiss()
     setIsInstallable(false)
     setDeferredPrompt(null)
   }
 
-  /** Dismiss the iOS guide for this session */
   const dismissIOSGuide = () => {
-    sessionStorage.setItem(DISMISS_KEY, '1')
+    rememberDismiss()
     setShowIOSGuide(false)
   }
 

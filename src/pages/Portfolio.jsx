@@ -1,765 +1,765 @@
-import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import Seo from '../components/Seo.jsx'
+import { EmailText } from '../components/Email.jsx' // hydration-safe e-mail
 
-const PORTFOLIO_ITEMS = [
-  { id:1, category:'web', title:'DCChevron Web App', img:'assets/img/web1.png',                   link:'https://dcchevron.com/' },
-  { id:2, category:'web', title:'Univasa Corporate Website', img:'assets/img/web2.png',                  link:'https://univasa.com/' },
-  { id:3, category:'web', title:'Ecommerce Web App', img:'assets/img/web3.png',                     link:'https://alegowiseluxurywears.com/' },
-  { id:4, category:'graphic', title:'Sales Flier Design', img:'assets/img/grap2.png',           link:null },
-  { id:5, category:'graphic', title:'Conference Design', img:'assets/img/grap1.jpg',                    link:null },
-  { id:6, category:'graphic', title:'Company Flier Design', img:'assets/img/grap3.jpg',                  link:null },
-  { id:7, category:'data', title:'Car Sales Excel Dashboard', img:'assets/img/data1.png',                link:null },
-  { id:8, category:'data', title:'PowerBI Report', img:'assets/img/data2.png', link:null },
-  { id:9, category:'data',    title:'Road Accident Excel Dashboard', img:'assets/img/data3.JPG',             link:null },
+/* ------------------------------------------------------------------ */
+/*  CONTENT — every figure below comes from the résumé                  */
+/* ------------------------------------------------------------------ */
+
+const LINKEDIN = 'https://www.linkedin.com/in/iruesiri-igho-iggue-a26621193'
+const GITHUB   = 'https://github.com/ighoiggueiruesiri'
+const RESUME   = '/Iruesiri-Igho-Iggue-Resume.pdf'
+const WHATSAPP = 'https://wa.me/2348037654168'
+
+const STATS = [
+  { v: '5+',      l: 'Years building production software' },
+  { v: '20+',     l: 'Projects shipped' },
+  { v: '57,000+', l: 'People enrolled on a platform I built' },
+  { v: '15+',     l: 'Clients and organisations served' },
 ]
 
-const SKILLS = [
-  { name:'PHP',         pct:94, color:'#818cf8' },
-  { name:'Python',      pct:72, color:'#3b82f6' },
-  { name:'Django',      pct:82, color:'#34d399' },
-  { name:'MySQL',       pct:90, color:'#f59e0b' },
-  { name:'Git',         pct:76, color:'#f87171' },
-  { name:'HTML/CSS/JS', pct:70, color:'#fb923c' },
-  { name:'Bootstrap',   pct:95, color:'#a78bfa' },
-  { name:'Adobe Suite', pct:85, color:'#f472b6' },
-  { name:'Laravel',     pct:85, color:'#ff2d20' },
-  { name:'MS Office',   pct:95, color:'#2563eb' },
-  { name:'React',       pct:50, color:'#61dafb' },
-  { name:'Node JS',     pct:70, color:'#3a15e0ff' },
-  { name:'Mongo DB',    pct:67, color:'#f00f47ff' },
+const INDUSTRIES = ['Fintech', 'Telecom', 'HealthTech', 'EdTech', 'Supply-chain finance', 'Public sector', 'Community platforms']
+
+const CASES = [
+  {
+    kicker: 'Fintech · Telecom',
+    title: 'Univasa platform & dashboard',
+    role: 'Technical Lead',
+    metric: '70%',
+    metricLabel: 'faster customer dispute resolution',
+    img: '/assets/img/web2.png',
+    problem: 'eSIM, banking, value-added services and BVN verification lived in separate places, and operations and finance could not see every transaction the same day.',
+    built: 'Led the team that built one central dashboard, integrated with CoralPay, Squad, Unified Payments and Vbank, plus a real-time transaction reporting portal. Also shipped an MVNO API gateway that turns the carrier’s XML/SOAP interface into a clean JSON REST API, and a maker-checker approval flow for customer credit top-ups.',
+    tags: ['Laravel', 'PHP', 'MySQL', 'REST microservices', 'SOAP/XML', 'Payments'],
+    links: [{ label: 'univasa.com', href: 'https://univasa.com/' }],
+  },
+  {
+    kicker: 'EdTech · Public sector',
+    title: 'University of Lagos Smart ID & EDMS',
+    role: 'Frontend Engineer · HeckerBella',
+    metric: '57,000+',
+    metricLabel: 'students and staff enrolled',
+    problem: 'A university needed to enrol tens of thousands of people securely, and official memoranda were slow to move between departments.',
+    built: 'Architected the biometric data-capture frontend with automated validation at the point of capture, cutting registration processing time by 30%. Optimised the four-tier frontend of the Electronic Document Management System, cutting memo turnaround by 50%.',
+    tags: ['React', 'Biometric capture', 'Validation', 'State-driven UI', 'Multi-tenant'],
+    links: [
+      { label: 'EDMS', href: 'https://edms.heckerbellaapps.com' },
+      { label: 'HeckerData', href: 'https://heckerdata.com' },
+    ],
+  },
+  {
+    kicker: 'HealthTech',
+    title: 'HeckerCare hospital ERP',
+    role: 'Full-Stack Developer · HeckerBella',
+    metric: '60%',
+    metricLabel: 'less administrative overhead',
+    problem: 'A live hospital system carried legacy code that made upgrades slow and day-to-day administration heavy for clinical and billing staff.',
+    built: 'Lead maintenance and core-module upgrades across electronic medical records, billing and pharmacy, refactoring legacy code into modular components.',
+    tags: ['EMR', 'Billing', 'Pharmacy', 'Refactoring', 'ERP'],
+    links: [{ label: 'next.heckercare.com', href: 'https://next.heckercare.com' }],
+  },
+  {
+    kicker: 'Community platform',
+    title: 'Dominion City Chevron',
+    role: 'Full-Stack Developer',
+    metric: 'End to end',
+    metricLabel: 'website, admin dashboard and API',
+    img: '/assets/img/web1.png',
+    problem: 'A growing church needed one platform for sermons, events, blogs, ministries, testimonies and live streams, with a safe way for staff to manage it.',
+    built: 'Built the public site, the admin dashboard and the backend API: role-based access (admin, editor, user), strict validation, Redis caching, automatic WebP image optimisation, interactive API docs and integration tests.',
+    tags: ['React', 'Node.js', 'Express 5', 'MongoDB', 'Redis', 'Tailwind', 'JWT', 'Swagger', 'Jest'],
+    links: [
+      { label: 'dcchevron.com', href: 'https://dcchevron.com/' },
+    ],
+  },
 ]
 
-const SERVICES = [
-  { icon:'fas fa-paint-brush',   title:'Web Design',      desc:'Plan, conceptualize, and implement functional website designs that deliver outstanding user experiences.' },
-  { icon:'fas fa-code',          title:'Web Development', desc:'Build full-stack web applications covering design, programming, and database management.' },
-  { icon:'fas fa-vector-square', title:'Graphic Design',  desc:'Bring your brand to life with stunning logos, flyers, and visual identity materials.' },
-  { icon:'fas fa-chart-bar',     title:'Data Analysis',   desc:'Examine datasets to uncover trends, patterns, and actionable business insights.' },
+const MORE = [
+  { title: 'Factorex Ghana', text: 'Cross-border supply-chain finance platform helping SMEs in Nigeria and Ghana access working capital against invoices.', href: 'https://www.ghana.factorex.io', label: 'Live site' },
+  { title: 'ResourceXity', text: 'This site: a fast, prerendered, installable web platform for my studio, built and run end to end.', href: '/', label: 'Studio home' },
 ]
 
-const ROLES = ['Web Designer','Web Developer','Back-End Developer','Graphic Designer','Data Analyst']
-const C = 2 * Math.PI * 52
+const OSS = [
+  { title: 'PayPulse Microservices', text: 'API gateway with auth, payment, wallet and notification services over Apache Kafka. Paystack checkout, HMAC-verified webhooks, idempotent transfers, integer money handling.', tags: 'Node.js · Kafka · MongoDB · Docker', href: `${GITHUB}/paypulse-microservices` },
+  { title: 'School Management API', text: 'Students, attendance, invoices, payments and reports with JWT rotation, rate limiting and versioned Redis caching. 236 automated tests.', tags: 'Django REST · PostgreSQL · Redis', href: `${GITHUB}/school-api-system` },
+  { title: 'ClockIn API', text: 'Staff attendance with GPS and selfie verification and row-level locking so nobody can clock in twice.', tags: 'Laravel 10 · Sanctum · MySQL', href: `${GITHUB}/clockin-api` },
+  { title: 'Huawei Cloud CI/CD', text: 'Push-to-deploy pipeline from GitHub Actions to Huawei Cloud ECS, served with Nginx and PM2.', tags: 'GitHub Actions · Nginx · PM2', href: `${GITHUB}/huawei-cloud-cicd-todo-app` },
+]
+
+const STACK = [
+  { g: 'Backend & APIs', items: ['Node.js', 'Express', 'Laravel', 'Django REST', 'Microservices', 'Apache Kafka', 'Webhooks', 'JWT / OAuth 2.0', 'SOAP/XML integration'] },
+  { g: 'Frontend', items: ['React', 'TypeScript', 'JavaScript (ES6+)', 'Tailwind CSS', 'Vite', 'Framer Motion', 'Responsive design'] },
+  { g: 'Data', items: ['PostgreSQL', 'MySQL', 'MongoDB', 'SQL Server', 'Redis', 'Power BI', 'Advanced Excel'] },
+  { g: 'Cloud & DevOps', items: ['AWS', 'Huawei Cloud', 'Docker', 'GitHub Actions', 'Nginx', 'PM2', 'Cloudflare', 'Linux'] },
+  { g: 'Payments', items: ['Paystack', 'Squad', 'CoralPay', 'Unified Payments', 'Vbank', 'BVN verification', 'Ledger reconciliation'] },
+  { g: 'Quality & leadership', items: ['Jest / Supertest', 'Postman', 'Swagger / OpenAPI', 'Code review', 'Mentoring', 'Agile / Scrum', 'System design'] },
+]
+
+const EXPERIENCE = [
+  { when: 'Feb 2023 – Present', role: 'Technical Lead', org: 'Univasa Nigeria Limited' },
+  { when: 'Jun 2025 – Present', role: 'Full-Stack Engineer', org: 'HeckerBella Limited' },
+  { when: 'Oct 2021 – Feb 2023', role: 'Software Developer', org: 'Univasa Nigeria Limited' },
+]
+
+/* Add real recommendations here and the "Kind words" section appears
+   automatically. Leave empty until you have them. Shape:
+   { quote: '…', name: 'Full Name', role: 'Title, Company' }                 */
+const VOICES = []
+
+const GALLERY = [
+  { id: 1, cat: 'web',     title: 'Dominion City Chevron',      img: '/assets/img/web1.png',  link: 'https://dcchevron.com/' },
+  { id: 2, cat: 'web',     title: 'Univasa corporate website',  img: '/assets/img/web2.png',  link: 'https://univasa.com/' },
+  { id: 3, cat: 'web',     title: 'Alegowise luxury e-commerce', img: '/assets/img/web3.png', link: 'https://alegowiseluxurywears.com/' },
+  { id: 4, cat: 'design',  title: 'Sales flyer',                img: '/assets/img/grap2.png', link: null },
+  { id: 5, cat: 'design',  title: 'Conference design',          img: '/assets/img/grap1.jpg', link: null },
+  { id: 6, cat: 'design',  title: 'Company flyer',              img: '/assets/img/grap3.jpg', link: null },
+  { id: 7, cat: 'data',    title: 'Car sales dashboard',        img: '/assets/img/data1.png', link: null },
+  { id: 8, cat: 'data',    title: 'Power BI report',            img: '/assets/img/data2.png', link: null },
+  { id: 9, cat: 'data',    title: 'Road accident dashboard',    img: '/assets/img/data3.JPG', link: null },
+]
+const CAT_LABEL = { web: 'Websites', design: 'Graphic design', data: 'Data & dashboards' }
+
+const PERSON_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Iruesiri Igho-Iggue',
+  alternateName: 'Igho-Iggue Iruesiri',
+  jobTitle: 'Full-Stack Engineer & Technical Lead',
+  description: 'Full-Stack Engineer and Technical Lead building fintech, telecom, healthcare and education platforms.',
+  url: 'https://resourcexity.com/portfolio',
+  image: 'https://resourcexity.com/assets/img/about-img3.jpg',
+  worksFor: { '@id': 'https://resourcexity.com/#business' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Lagos', addressCountry: 'NG' },
+  knowsAbout: ['Full-stack development', 'API design', 'Microservices', 'Payment integrations', 'Node.js', 'Laravel', 'Django', 'React', 'Cloud deployment'],
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'Babcock University' },
+    { '@type': 'CollegeOrUniversity', name: 'University of Port Harcourt' },
+  ],
+  sameAs: [LINKEDIN, GITHUB],
+}
+
+/* ------------------------------------------------------------------ */
+/*  STYLES                                                              */
+/* ------------------------------------------------------------------ */
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap');
-
-.pf-wrap {
-  --pr:      #13357B;
-  --pr-lt:   #1e4db8;
-  --ac:      #3b82f6;
-  --ac-glow: #2563eb;
-  --ac-soft: rgba(37,99,235,.12);
-  --bg:      #080808;
-  --dark:    #111111;
-  --card:    #161616;
-  --surf:    #1a1a1a;
-  --txt:     #e8e8e8;
-  --muted:   #909090;
-  --faint:   #555555;
-  --bd:      rgba(255,255,255,.08);
-  --bd-mid:  rgba(255,255,255,.12);
-  --bd-str:  rgba(255,255,255,.18);
-  --bd-blue: rgba(37,99,235,.35);
-  --sh:      0 8px 32px rgba(0,0,0,.5);
-  --sh-lg:   0 20px 60px rgba(0,0,0,.6);
-  --r:       16px;
-  --pill:    50px;
-  --ease:    all .35s cubic-bezier(.4,0,.2,1);
+.pf-wrap{
+  --bg:#06080f; --bg2:#0a0e18; --card:#0d121e; --card2:#111827;
+  --txt:#e9edf5; --mut:#97a1b5; --faint:#5d677c;
+  --ac:#4f8cff; --ac2:#7aa7ff; --pr:#13357B; --glow:rgba(79,140,255,.18);
+  --bd:rgba(255,255,255,.07); --bd2:rgba(255,255,255,.14); --bdb:rgba(79,140,255,.4);
+  --r:18px; --pill:999px; --ease:.3s cubic-bezier(.4,0,.2,1);
+  --head:'DM Sans',system-ui,sans-serif; --body:'DM Sans',system-ui,sans-serif;
+  font-family:var(--body);background:var(--bg);color:var(--txt);line-height:1.75;letter-spacing:.005em;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
 }
+.pf-wrap *,.pf-wrap *::before,.pf-wrap *::after{box-sizing:border-box}
+.pf-wrap a{text-decoration:none;color:inherit;transition:var(--ease)}
+.pf-wrap h1,.pf-wrap h2,.pf-wrap h3,.pf-wrap h4{font-family:var(--head);font-weight:600;line-height:1.2;letter-spacing:0;margin:0;color:#fff}
+.pf-wrap p{margin:0}
+.pf-wrap :focus-visible{outline:2px solid var(--ac2);outline-offset:3px;border-radius:8px}
+.pf-wrap ::selection{background:rgba(79,140,255,.35)}
+.pf-cont{max-width:1180px;margin:0 auto;padding:0 1.5rem}
 
-.pf-wrap*,.pf-wrap*::before,.pf-wrap*::after{box-sizing:border-box}
-.pf-wrap{font-family:'DM Sans','Syne',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;line-height:1.7}
-.pf-wrap a{text-decoration:none;transition:var(--ease)}
-.pf-wrap h1,.pf-wrap h2,.pf-wrap h3,.pf-wrap h4,.pf-wrap h5{font-family:'Orbitron',sans-serif;font-weight:700;line-height:1.25}
-.pf-wrap{scrollbar-width:thin;scrollbar-color:#333 #080808}
-.pf-wrap::-webkit-scrollbar{width:5px}
-.pf-wrap::-webkit-scrollbar-track{background:#080808}
-.pf-wrap::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
-.pf-wrap::-webkit-scrollbar-thumb:hover{background:var(--ac)}
-
-/* reveal */
-.pfr{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s ease}
-.pfr.in{opacity:1;transform:translateY(0)}
-.pfr.d1{transition-delay:.15s}
-.pfr.d2{transition-delay:.3s}
+/* reveal — only hidden once JS has marked the page, so no-JS / crawlers see everything */
+.pf-js .pfr{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.pf-js .pfr.in{opacity:1;transform:none}
+.pf-js .pfr.d1{transition-delay:.12s}.pf-js .pfr.d2{transition-delay:.24s}.pf-js .pfr.d3{transition-delay:.36s}
+@media (prefers-reduced-motion:reduce){
+  .pf-js .pfr{opacity:1;transform:none;transition:none}
+  .pf-wrap *{animation:none!important}
+}
 
 /* NAV */
-.pf-nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;flex-direction:column;background:rgba(8,8,8,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--bd)}
-.pf-nav-inner{max-width:1180px;margin:0 auto;padding:0 2rem;width:100%;height:68px;display:flex;align-items:center;justify-content:space-between}
-.pf-logo{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;color:var(--ac)!important;display:flex;align-items:center;gap:.6rem;letter-spacing:.04em}
-.pf-nav-links{display:flex;gap:1.75rem}
-.pf-nav-links a{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:rgba(255,255,255,.7)!important;position:relative;padding-bottom:2px;transition:var(--ease)}
-.pf-nav-links a::after{content:'';position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:0;height:2px;background:linear-gradient(90deg,var(--ac-glow),var(--ac));border-radius:2px;transition:var(--ease)}
-.pf-nav-links a:hover{color:var(--ac)!important}
-.pf-nav-links a:hover::after{width:70%}
-
-/* HERO */
-.pf-hero{min-height:100vh;padding:68px 2rem 0;display:flex;align-items:center;position:relative;overflow:hidden;background:var(--bg)}
-.pf-hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
-.pf-hero::after{content:'';position:absolute;top:10%;right:5%;z-index:0;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(19,53,123,.25) 0%,transparent 70%);pointer-events:none;animation:pfPulse 5s ease-in-out infinite}
-@keyframes pfPulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.08);opacity:1}}
-.pf-hero-inner{max-width:1180px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;position:relative;z-index:1}
-.pf-hi-text{animation:pfSlideUp .9s ease both}
-
-.pf-pill-tag{display:inline-block;font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.75);background:rgba(255,255,255,.07);border:1px solid var(--bd-mid);border-radius:var(--pill);padding:6px 20px;margin-bottom:1.25rem}
-.pf-name{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,4.5vw,3.4rem);font-weight:900;line-height:1.1;background:linear-gradient(135deg,#fff 40%,var(--ac) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:0 0 .75rem}
-.pf-role-line{font-family:'DM Sans',sans-serif;font-size:1.1rem;color:var(--muted);min-height:1.8rem;margin-bottom:1.25rem}
-.pf-tw{color:var(--txt)}
-.pf-cur{color:var(--ac);animation:pfBlink .7s infinite}
-@keyframes pfBlink{0%,100%{opacity:1}50%{opacity:0}}
-.pf-bio{font-family:'DM Sans',sans-serif;color:var(--muted);font-size:.95rem;line-height:1.8;max-width:460px}
-.pf-hero-btns{display:flex;gap:1rem;margin:1.75rem 0;flex-wrap:wrap}
-
-.pf-socials{display:flex;gap:.75rem}
-.pf-soc{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid var(--bd-mid);color:var(--muted)!important;display:flex;align-items:center;justify-content:center;transition:var(--ease)}
-.pf-soc:hover{background:rgba(37,99,235,.15);border-color:var(--bd-blue);color:var(--ac)!important;transform:translateY(-3px);box-shadow:0 6px 20px rgba(37,99,235,.3)}
-
-/* hero image */
-.pf-hi-img{display:flex;align-items:center;justify-content:center;position:relative;animation:pfSlideUp .9s ease .2s both}
-.pf-img-frame{position:relative;width:300px;height:300px;display:flex;align-items:center;justify-content:center}
-.pf-img-frame img{width:260px;height:260px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--bd-blue);box-shadow:0 0 0 8px rgba(19,53,123,.15),0 0 60px rgba(37,99,235,.2);position:relative;z-index:2}
-.pf-ring{position:absolute;border-radius:50%;border:1px solid rgba(37,99,235,.25)}
-.pf-ring-1{width:300px;height:300px;animation:pfSpin 12s linear infinite}
-.pf-ring-2{width:345px;height:345px;border-style:dashed;border-color:rgba(37,99,235,.12);animation:pfSpin 18s linear infinite reverse}
-.pf-ring-3{width:390px;height:390px;border-style:dotted;border-color:rgba(19,53,123,.15);animation:pfSpin 24s linear infinite}
-@keyframes pfSpin{to{transform:rotate(360deg)}}
-@keyframes pfSlideUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-
-/* SCROLL INDICATOR — sleek animated line */
-.pf-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.6rem;z-index:10}
-.pf-scroll-line{width:1px;height:56px;background:rgba(255,255,255,.1);position:relative;overflow:hidden;border-radius:1px}
-.pf-scroll-dot{position:absolute;top:-14px;left:0;right:0;margin:0 auto;width:1px;height:14px;background:linear-gradient(to bottom,transparent,var(--ac));animation:pfScrollDown 1.8s cubic-bezier(.4,0,.6,1) infinite}
-@keyframes pfScrollDown{0%{top:-14px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:56px;opacity:0}}
-.pf-scroll-txt{font-family:'DM Sans',sans-serif;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.3);margin:0}
-
-/* STATS */
-.pf-stats{background:linear-gradient(135deg,var(--pr) 0%,var(--ac-glow) 60%,var(--ac) 100%);padding:2.5rem 2rem;display:flex;justify-content:center;flex-wrap:wrap;position:relative;overflow:hidden}
-.pf-stats::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:50px 50px}
-.pf-stat{flex:1;min-width:140px;text-align:center;padding:1rem 2rem;border-right:1px solid rgba(255,255,255,.2);position:relative;z-index:1}
-.pf-stat:last-child{border-right:none}
-.pf-stat-v{display:block;font-family:'Orbitron',sans-serif;font-size:2.4rem;font-weight:900;color:#fff;line-height:1}
-.pf-stat-l{font-size:.7rem;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.12em}
-
-/* SECTIONS */
-.pf-sec{padding:6rem 2rem;background:var(--bg)}
-.pf-sec-alt{padding:6rem 2rem;background:var(--dark)}
-.pf-cont{max-width:1180px;margin:0 auto}
-.pf-sec-hd{text-align:center;margin-bottom:4rem}
-.pf-tag{display:inline-block;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.65);background:rgba(255,255,255,.07);border:1px solid var(--bd-mid);border-radius:var(--pill);padding:6px 20px;margin-bottom:1rem}
-.pf-sec-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.5rem,3.5vw,2.2rem);color:#fff;font-weight:700;margin:0}
-.pf-sec-title span{background:linear-gradient(135deg,var(--ac-glow),var(--ac));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.pf-nav{position:fixed;inset:0 0 auto 0;z-index:900;background:rgba(6,8,15,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--bd)}
+.pf-nav-in{max-width:1180px;margin:0 auto;padding:0 1.5rem;height:70px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.pf-logo{display:flex;align-items:center;gap:.7rem;font-family:var(--head);font-weight:600;font-size:1rem;color:#fff}
+.pf-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--pr),var(--ac));display:grid;place-items:center;font-size:.78rem;font-weight:600;letter-spacing:.02em;box-shadow:0 6px 20px rgba(37,99,235,.4)}
+.pf-back{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .95rem;border:1px solid var(--bd2);border-radius:var(--pill);font-size:.82rem;font-weight:600;color:#fff;background:rgba(255,255,255,.04);white-space:nowrap}
+.pf-back:hover{border-color:var(--ac);background:rgba(79,140,255,.12);gap:.7rem}
+.pf-links{display:flex;gap:1.9rem}
+.pf-links a{font-size:.85rem;font-weight:500;color:var(--mut)}
+.pf-links a:hover{color:#fff}
+.pf-nav-cta{display:flex;align-items:center;gap:.6rem}
+.pf-burger{display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--bd2);background:rgba(255,255,255,.04);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
+.pf-burger span{display:block;width:18px;height:1.5px;background:#fff;border-radius:2px;transition:transform .3s,opacity .3s}
+.pf-burger.on span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.pf-burger.on span:nth-child(2){opacity:0}
+.pf-burger.on span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.pf-drawer{display:none;max-height:0;overflow:hidden;transition:max-height .4s ease;background:rgba(6,8,15,.97);border-top:1px solid var(--bd)}
+.pf-drawer.on{max-height:420px}
+.pf-drawer a{display:block;padding:1rem 1.5rem;font-size:.95rem;color:var(--txt);border-bottom:1px solid var(--bd)}
 
 /* BUTTONS */
-.pf-btn-p{background:linear-gradient(135deg,var(--pr) 0%,var(--ac-glow) 100%);color:#fff!important;padding:.8rem 2rem;border-radius:var(--pill);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.9rem;letter-spacing:.4px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;transition:var(--ease);box-shadow:0 4px 20px rgba(37,99,235,.4);position:relative;overflow:hidden}
-.pf-btn-p::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.1);opacity:0;transition:opacity .3s}
-.pf-btn-p:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(37,99,235,.6);color:#fff!important}
-.pf-btn-p:hover::after{opacity:1}
-.pf-btn-o{background:rgba(255,255,255,.06);border:1px solid var(--bd-mid);color:var(--txt)!important;padding:.8rem 2rem;border-radius:var(--pill);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;gap:.5rem;transition:var(--ease);backdrop-filter:blur(10px)}
-.pf-btn-o:hover{background:rgba(255,255,255,.04);border-color:var(--ac);color:#fff!important;box-shadow:var(--sh)}
-.pf-btn-wa{background:linear-gradient(135deg,#075e54 0%,#25d366 100%);color:#fff!important;padding:.8rem 2rem;border-radius:var(--pill);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;gap:.5rem;transition:var(--ease);box-shadow:0 4px 20px rgba(37,211,102,.35);border:none}
-.pf-btn-wa:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(37,211,102,.5);color:#fff!important}
-.pf-btn-full{width:100%;justify-content:center}
+.pf-btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.85rem 1.55rem;border-radius:var(--pill);font-weight:600;font-size:.9rem;cursor:pointer;border:1px solid transparent;font-family:var(--body);line-height:1.2}
+.pf-btn.p{background:linear-gradient(135deg,var(--pr),#2563eb);color:#fff;box-shadow:0 8px 26px rgba(37,99,235,.38)}
+.pf-btn.p:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(37,99,235,.55)}
+.pf-btn.g{background:rgba(255,255,255,.05);border-color:var(--bd2);color:#fff}
+.pf-btn.g:hover{border-color:var(--ac);background:rgba(79,140,255,.1)}
+.pf-btn.sm{padding:.6rem 1.15rem;font-size:.82rem}
+.pf-btn.wa{background:rgba(37,211,102,.1);border-color:rgba(37,211,102,.35);color:#5ee89a}
+.pf-btn.wa:hover{background:rgba(37,211,102,.18)}
+.pf-btn.full{width:100%}
+
+/* HERO */
+.pf-hero{position:relative;padding:calc(70px + 5.5rem) 0 4.5rem;overflow:hidden}
+.pf-hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 75% 70% at 50% 30%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 30%,#000 30%,transparent 80%);pointer-events:none}
+.pf-hero::after{content:'';position:absolute;top:-10%;right:-8%;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.28),transparent 68%);pointer-events:none}
+.pf-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.25fr .85fr;gap:4rem;align-items:center}
+.pf-eyebrow{display:inline-flex;align-items:center;gap:.6rem;font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ac2);margin-bottom:1.4rem}
+.pf-eyebrow::before{content:'';width:28px;height:1px;background:var(--ac2)}
+.pf-h1{font-size:clamp(2.3rem,4.6vw,3.8rem);font-weight:600;line-height:1.14;letter-spacing:-.005em}
+.pf-h1 em{font-style:normal;background:linear-gradient(120deg,#fff 0%,var(--ac2) 55%,var(--ac) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pf-wrap .pf-lede{margin-top:1.6rem;max-width:560px;font-size:1.1rem;color:var(--mut);line-height:1.85}
+.pf-lede strong{color:#fff;font-weight:600}
+.pf-hero-btns{display:flex;flex-wrap:wrap;gap:.85rem;margin-top:2.2rem}
+.pf-soc{display:flex;gap:.6rem;margin-top:2rem}
+.pf-soc a{width:42px;height:42px;border-radius:50%;border:1px solid var(--bd2);background:rgba(255,255,255,.03);display:grid;place-items:center;color:var(--mut)}
+.pf-soc a:hover{color:#fff;border-color:var(--ac);transform:translateY(-3px);background:rgba(79,140,255,.12)}
+.pf-photo{position:relative;justify-self:center;width:min(100%,380px)}
+.pf-photo::before{content:'';position:absolute;inset:-14px;border-radius:30px;background:linear-gradient(135deg,rgba(79,140,255,.5),transparent 55%);filter:blur(26px);opacity:.55}
+.pf-photo img{position:relative;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:26px;border:1px solid var(--bd2);display:block}
+.pf-chip{position:absolute;z-index:2;display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;border-radius:14px;background:rgba(10,14,24,.88);backdrop-filter:blur(14px);border:1px solid var(--bd2);box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:.78rem;line-height:1.35}
+.pf-chip b{display:block;color:#fff;font-size:.92rem;font-family:var(--head)}
+.pf-chip span{color:var(--mut)}
+.pf-chip i{width:34px;height:34px;border-radius:10px;background:var(--glow);color:var(--ac2);display:grid;place-items:center;font-size:.85rem}
+.pf-chip.a{left:-2rem;bottom:2.2rem}
+.pf-chip.b{right:-1.6rem;top:-1.1rem}
+
+/* PROOF */
+.pf-proof{border-block:1px solid var(--bd);background:linear-gradient(180deg,var(--bg2),var(--bg))}
+.pf-proof-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.pf-stat{padding:2.2rem 1.5rem;border-right:1px solid var(--bd)}
+.pf-stat:last-child{border-right:none}
+.pf-stat b{display:block;font-family:var(--head);font-size:clamp(1.9rem,3.4vw,2.6rem);font-weight:600;color:#fff;letter-spacing:0;line-height:1.1}
+.pf-stat span{display:block;margin-top:.6rem;font-size:.82rem;color:var(--mut);line-height:1.5;max-width:190px}
+.pf-marq{overflow:hidden;padding:1.1rem 0;border-bottom:1px solid var(--bd);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.pf-track{display:flex;gap:2.6rem;width:max-content;animation:pfMarq 38s linear infinite}
+.pf-track span{display:flex;align-items:center;gap:2.6rem;font-family:var(--head);font-weight:600;font-size:1rem;color:var(--faint);white-space:nowrap}
+.pf-track span::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--ac);opacity:.7}
+@keyframes pfMarq{to{transform:translateX(-50%)}}
+
+/* SECTIONS */
+.pf-sec{padding:6.5rem 0}
+.pf-sec.alt{background:var(--bg2);border-block:1px solid var(--bd)}
+.pf-hd{max-width:680px;margin-bottom:3.2rem}
+.pf-kick{display:block;font-size:.76rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ac2);margin-bottom:.9rem}
+.pf-h2{font-size:clamp(1.8rem,3.6vw,2.7rem);font-weight:600;line-height:1.18;letter-spacing:0}
+.pf-wrap .pf-sub{margin-top:1rem;color:var(--mut);font-size:1.02rem}
 
 /* ABOUT */
-.pf-ab-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:4.5rem;align-items:center}
-.pf-ab-imgwrap{position:relative;padding:0 1.5rem 1.5rem 0}
-.pf-ab-imgwrap img{width:100%;border-radius:var(--r);display:block;box-shadow:14px 14px 0 var(--ac-glow),var(--sh-lg);border:1px solid var(--bd)}
-.pf-ab-badge{position:absolute;bottom:-10px;right:-10px;background:linear-gradient(135deg,var(--pr),var(--ac-glow));color:#fff;padding:1.4rem 1.2rem;border-radius:var(--r);text-align:center;box-shadow:0 8px 24px rgba(37,99,235,.4)}
-.pf-badge-n{display:block;font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:900;line-height:1}
-.pf-badge-t{font-family:'DM Sans',sans-serif;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.85}
-.pf-ab-text p{color:var(--muted);line-height:1.8;font-size:.95rem;margin-bottom:1rem}
-.pf-ab-details{margin:1.5rem 0;display:flex;flex-direction:column;gap:.6rem}
-.pf-ab-details span{color:var(--muted);font-size:.88rem;display:flex;align-items:center;gap:.65rem;padding:9px 14px;background:rgba(255,255,255,.03);border:1px solid var(--bd);border-radius:10px;transition:var(--ease)}
-.pf-ab-details span:hover{background:rgba(255,255,255,.06);border-color:var(--bd-mid);color:#fff}
-.pf-ab-details i{color:var(--ac);width:14px;flex-shrink:0}
-.pf-ab-btns{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem}
+.pf-about{display:grid;grid-template-columns:1fr 1fr;gap:4.5rem;align-items:start}
+.pf-about p{color:var(--mut);font-size:1.02rem;margin-bottom:1.1rem}
+.pf-about p strong{color:#fff;font-weight:600}
+.pf-fact{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;margin-top:1.6rem}
+.pf-fact div{padding:1rem 1.1rem;border:1px solid var(--bd);border-radius:14px;background:var(--card);font-size:.84rem;color:var(--mut);line-height:1.45}
+.pf-fact b{display:block;color:#fff;font-size:.9rem;margin-bottom:.15rem;font-family:var(--head)}
+.pf-tl{border-left:1px solid var(--bd2);padding-left:1.6rem;display:flex;flex-direction:column;gap:1.7rem}
+.pf-tl div{position:relative}
+.pf-tl div::before{content:'';position:absolute;left:calc(-1.6rem - 4.5px);top:.45rem;width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px var(--glow)}
+.pf-tl small{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.pf-tl h3{font-size:1.15rem;margin:.2rem 0}
+.pf-tl p{margin:0!important;font-size:.92rem!important}
+.pf-tl-title{font-family:var(--head);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ac2);margin-bottom:1.4rem;font-weight:600}
 
-/* SKILLS */
-.pf-sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:2.5rem;justify-items:center}
-.pf-sk-item{text-align:center}
-.pf-sk-svg{width:100px;height:100px;overflow:visible;transform:rotate(-90deg)}
-.pf-sk-bg{fill:none;stroke:rgba(255,255,255,.05);stroke-width:8}
-.pf-sk-fill{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:0 327;filter:drop-shadow(0 0 5px currentColor);transition:stroke-dasharray 1.6s cubic-bezier(.4,0,.2,1)}
-.pf-sk-pct{font-size:16px;font-weight:700;fill:var(--txt);transform:rotate(90deg);transform-origin:52px 52px;text-anchor:middle;font-family:'Orbitron',sans-serif}
-.pf-sk-name{font-family:'DM Sans',sans-serif;font-size:.7rem;color:var(--muted);margin-top:.5rem;text-transform:uppercase;letter-spacing:.06em}
+/* CASES */
+.pf-cases{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6rem}
+.pf-case{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;transition:var(--ease)}
+.pf-case:hover{transform:translateY(-6px);border-color:var(--bd2);box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.pf-case-top{position:relative;padding:1.7rem 1.7rem 1.4rem;background:radial-gradient(120% 140% at 0% 0%,rgba(37,99,235,.22),transparent 60%);border-bottom:1px solid var(--bd);display:flex;gap:1.2rem;align-items:flex-end;justify-content:space-between;min-height:176px}
+.pf-case-top.has-img{padding-bottom:0}
+.pf-case-kick{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ac2);font-weight:600}
+.pf-metric{font-family:var(--head);font-weight:600;font-size:clamp(2rem,4vw,2.9rem);letter-spacing:0;color:#fff;line-height:1.1;margin-top:.7rem}
+.pf-metric-l{font-size:.82rem;color:var(--mut);margin-top:.45rem;max-width:200px;line-height:1.45}
+.pf-case-img{width:46%;max-width:230px;align-self:flex-end;border-radius:12px 12px 0 0;border:1px solid var(--bd2);border-bottom:none;display:block;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.pf-case-body{padding:1.9rem;display:flex;flex-direction:column;gap:1.3rem;flex:1}
+.pf-case h3{font-size:1.4rem;line-height:1.3}
+.pf-wrap .pf-role{font-size:.84rem;color:var(--mut);margin-top:.35rem}
+.pf-row dt{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:.25rem}
+.pf-row dd{margin:0;font-size:.95rem;color:var(--mut);line-height:1.75}
+.pf-tags{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto}
+.pf-tags span{font-size:.72rem;padding:.3rem .7rem;border-radius:var(--pill);background:rgba(79,140,255,.1);color:var(--ac2);border:1px solid rgba(79,140,255,.18);font-weight:500}
+.pf-case-links{display:flex;flex-wrap:wrap;gap:.8rem;padding-top:1rem;border-top:1px solid var(--bd)}
+.pf-case-links a{font-size:.84rem;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:.45rem}
+.pf-case-links a:hover{color:var(--ac2);gap:.7rem}
 
-/* SERVICES */
-.pf-sv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2rem}
-.pf-sv-card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:2.5rem 2rem;position:relative;overflow:hidden;transition:var(--ease)}
-.pf-sv-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--pr),var(--ac));transform:scaleX(0);transform-origin:left;transition:transform .4s}
-.pf-sv-card:hover{transform:translateY(-8px);border-color:var(--bd-mid);box-shadow:0 20px 50px rgba(0,0,0,.6);background:#1c1c1c}
-.pf-sv-card:hover::before{transform:scaleX(1)}
-.pf-sv-ico{width:56px;height:56px;border-radius:14px;background:var(--ac-soft);display:flex;align-items:center;justify-content:center;font-size:1.35rem;color:var(--ac);margin-bottom:1.5rem;transition:var(--ease)}
-.pf-sv-card:hover .pf-sv-ico{background:rgba(37,99,235,.2);transform:scale(1.05)}
-.pf-sv-card h3{color:#fff;font-size:.85rem;margin:0 0 .75rem;letter-spacing:.04em}
-.pf-sv-card p{color:var(--muted);font-size:.875rem;line-height:1.7;margin:0}
+/* MORE + OSS */
+.pf-wrap .pf-sub-h{font-size:1.25rem;margin:3.8rem 0 1.4rem}
+.pf-mini{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem}
+.pf-oss{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+.pf-card{display:flex;flex-direction:column;gap:.7rem;padding:1.5rem;border:1px solid var(--bd);border-radius:var(--r);background:var(--card);transition:var(--ease)}
+.pf-card:hover{border-color:var(--bdb);transform:translateY(-4px);background:var(--card2)}
+.pf-card h4{font-size:1.02rem}
+.pf-card p{font-size:.86rem;color:var(--mut);line-height:1.6}
+.pf-card small{font-size:.74rem;color:var(--faint);margin-top:auto;font-weight:500}
+.pf-card .go{font-size:.8rem;font-weight:600;color:var(--ac2);display:inline-flex;gap:.4rem;align-items:center}
 
-/* PORTFOLIO */
-.pf-fil-wrap{display:flex;gap:.65rem;justify-content:center;flex-wrap:wrap;margin-bottom:3rem}
-.pf-fil-btn{padding:.55rem 1.5rem;border-radius:var(--pill);border:1px solid var(--bd);background:rgba(255,255,255,.04);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:var(--ease)}
-.pf-fil-btn:hover{background:rgba(255,255,255,.08);border-color:var(--bd-mid);color:#fff}
-.pf-fil-btn.on{background:linear-gradient(135deg,var(--pr),var(--ac-glow));border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(19,53,123,.5)}
-.pf-pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:2rem}
-.pf-pt-card{border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--bd);transition:var(--ease)}
-.pf-pt-card:hover{transform:translateY(-6px);border-color:var(--bd-mid);box-shadow:0 20px 50px rgba(0,0,0,.6)}
-.pf-pt-thumb{position:relative;aspect-ratio:16/10;overflow:hidden}
-.pf-pt-thumb img{width:100%;height:100%;object-fit:cover;transition:.55s}
-.pf-pt-card:hover .pf-pt-thumb img{transform:scale(1.07)}
-.pf-pt-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,rgba(0,0,0,.5) 55%,transparent 100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:1.5rem;gap:.75rem;opacity:0;transition:opacity .4s}
-.pf-pt-card:hover .pf-pt-ov{opacity:1}
-.pf-pt-ov h4{font-family:'Orbitron',sans-serif;color:#fff;margin:0;text-align:center;font-size:.82rem;letter-spacing:.04em}
-.pf-pt-acts{display:flex;gap:.65rem}
-.pf-pt-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--bd-str);background:rgba(255,255,255,.08);color:#fff!important;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--ease);font-size:.82rem;backdrop-filter:blur(10px)}
-.pf-pt-btn:hover{background:linear-gradient(135deg,var(--pr),var(--ac-glow));border-color:transparent;box-shadow:0 4px 16px rgba(19,53,123,.5)}
-.pf-pt-info{padding:1.2rem}
-.pf-pt-cat{font-family:'DM Sans',sans-serif;font-size:.7rem;color:var(--ac);text-transform:uppercase;letter-spacing:.1em}
-.pf-pt-info h4{font-family:'Orbitron',sans-serif;color:#fff;font-size:.85rem;margin:.3rem 0 0;letter-spacing:.03em}
+/* STACK */
+.pf-stack{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.pf-stack .pf-card{gap:1rem}
+.pf-stack h4{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ac2);font-family:var(--body);font-weight:600}
+.pf-pills{display:flex;flex-wrap:wrap;gap:.45rem}
+.pf-pills span{font-size:.8rem;padding:.32rem .75rem;border-radius:var(--pill);background:rgba(255,255,255,.04);border:1px solid var(--bd);color:var(--txt)}
 
-/* CTA */
-.pf-cta{padding:6rem 2rem;text-align:center;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),linear-gradient(135deg,rgba(19,53,123,.3),rgba(37,99,235,.15));border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);position:relative;overflow:hidden}
-.pf-cta::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:60px 60px}
-.pf-cta>*{position:relative;z-index:1}
-.pf-cta h2{color:#fff;font-size:clamp(1.5rem,3.5vw,2.2rem);margin:0 0 1rem}
-.pf-cta p{color:var(--muted);font-size:1rem;margin:0 auto 2.5rem;max-width:520px}
-.pf-cta-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+/* VOICES */
+.pf-voices{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.4rem}
+.pf-voices blockquote{margin:0;padding:1.8rem;border:1px solid var(--bd);border-radius:var(--r);background:var(--card)}
+.pf-voices q{display:block;font-size:1.05rem;color:var(--txt);line-height:1.7;quotes:none}
+.pf-voices footer{margin-top:1.2rem;font-size:.84rem;color:var(--mut)}
+.pf-voices footer b{color:#fff;display:block}
 
-/* CONTACT */
-.pf-ct-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:4rem;align-items:start}
-.pf-ct-info h3{color:#fff;font-size:1.1rem;margin:0 0 1rem}
-.pf-ct-info p{color:var(--muted);line-height:1.8;font-size:.93rem}
-.pf-ct-dets{margin:2rem 0;display:flex;flex-direction:column;gap:1.1rem}
-.pf-ct-row{display:flex;align-items:flex-start;gap:1rem}
-.pf-ct-ico{width:44px;height:44px;flex-shrink:0;border-radius:12px;background:var(--ac-soft);display:flex;align-items:center;justify-content:center;color:var(--ac);font-size:.9rem}
-.pf-ct-row strong{display:block;font-family:'DM Sans',sans-serif;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#fff}
-.pf-ct-row span{font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--muted)}
-.pf-ct-socs{display:flex;gap:.6rem;margin-top:1.5rem}
-.pf-ct-soc{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid var(--bd-mid);color:var(--muted)!important;display:flex;align-items:center;justify-content:center;transition:var(--ease)}
-.pf-ct-soc:hover{background:rgba(37,99,235,.15);border-color:var(--bd-blue);color:var(--ac)!important;transform:translateY(-2px)}
-.pf-ct-form{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:2.5rem}
-.pf-f-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.pf-f-grp{margin-bottom:1.25rem}
-.pf-f-grp input,.pf-f-grp textarea{width:100%;padding:.85rem 1.2rem;background:#111;border:1px solid var(--bd);border-radius:10px;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:var(--ease)}
-.pf-f-grp input:focus,.pf-f-grp textarea:focus{background:#1a1a1a;border-color:var(--bd-mid);box-shadow:0 0 0 3px rgba(255,255,255,.06);color:#fff}
-.pf-f-grp input::placeholder,.pf-f-grp textarea::placeholder{color:var(--faint)}
-.pf-f-grp textarea{resize:vertical;min-height:120px}
+/* GALLERY */
+.pf-fil{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:2rem}
+.pf-fil button{padding:.5rem 1.2rem;border-radius:var(--pill);border:1px solid var(--bd);background:rgba(255,255,255,.03);color:var(--mut);font-size:.82rem;font-weight:600;cursor:pointer;font-family:var(--body);transition:var(--ease)}
+.pf-fil button:hover{color:#fff;border-color:var(--bd2)}
+.pf-fil button.on{background:linear-gradient(135deg,var(--pr),#2563eb);color:#fff;border-color:transparent}
+.pf-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.pf-g{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--bd);background:var(--card);cursor:zoom-in;padding:0;text-align:left;font-family:var(--body);color:inherit;display:block;width:100%}
+.pf-g img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;transition:transform .6s ease}
+.pf-g:hover img{transform:scale(1.05)}
+.pf-g-cap{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.9rem 1.1rem}
+.pf-g-cap b{font-size:.88rem;font-weight:600;color:#fff}
+.pf-g-cap small{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ac2)}
+.pf-g-link{position:absolute;top:.7rem;right:.7rem;z-index:2;width:34px;height:34px;border-radius:50%;background:rgba(6,8,15,.8);border:1px solid var(--bd2);display:grid;place-items:center;font-size:.72rem;color:#fff}
+.pf-g-link:hover{background:var(--ac)}
+
+/* CTA + CONTACT */
+.pf-cta{position:relative;overflow:hidden;text-align:center;padding:6.5rem 0;border-block:1px solid var(--bd);background:radial-gradient(70% 120% at 50% 0%,rgba(37,99,235,.28),transparent 70%),var(--bg2)}
+.pf-cta h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:600;line-height:1.2;max-width:760px;margin:0 auto}
+.pf-cta p{max-width:540px;margin:1.2rem auto 2.2rem;color:var(--mut);font-size:1.05rem}
+.pf-cta .row{display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap}
+.pf-ct{display:grid;grid-template-columns:.9fr 1.3fr;gap:4rem;align-items:start}
+.pf-ct-l p{color:var(--mut);margin-top:1rem}
+.pf-det{display:flex;flex-direction:column;gap:1rem;margin-top:2rem}
+.pf-det div{display:flex;gap:1rem;align-items:center}
+.pf-det i{width:42px;height:42px;flex:none;border-radius:12px;background:var(--glow);color:var(--ac2);display:grid;place-items:center;font-size:.9rem}
+.pf-det small{display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.pf-det span{font-size:.95rem;color:var(--txt)}
+.pf-wrap .pf-det p{margin:0}
+.pf-form{padding:2.2rem;border:1px solid var(--bd);border-radius:var(--r);background:var(--card)}
+.pf-f2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.pf-f{margin-bottom:1rem}
+.pf-f input,.pf-f textarea{width:100%;padding:.9rem 1.1rem;background:#080b13;border:1px solid var(--bd);border-radius:12px;color:#fff;font-family:var(--body);font-size:.92rem;outline:none;transition:var(--ease)}
+.pf-f input:focus,.pf-f textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow)}
+.pf-f input::placeholder,.pf-f textarea::placeholder{color:var(--faint)}
+.pf-f textarea{resize:vertical;min-height:130px}
+.pf-msg{margin-top:1.1rem;padding:.85rem 1rem;border-radius:12px;font-size:.88rem;display:flex;gap:.6rem;align-items:center}
+.pf-msg.ok{background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.3);color:#5ee89a}
+.pf-msg.er{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171}
 
 /* FOOTER */
-.pf-footer{background:#0d0d0d;border-top:1px solid var(--bd);padding:3rem 2rem 2rem}
-.pf-ft-top{max-width:1180px;margin:0 auto 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem}
-.pf-ft-name{color:#fff;font-size:.9rem;margin:0;letter-spacing:.06em}
-.pf-ft-sub{font-family:'DM Sans',sans-serif;font-size:.8rem;color:var(--muted);margin:.25rem 0 0}
-.pf-ft-back{font-family:'DM Sans',sans-serif;border:1px solid var(--bd-mid);background:rgba(255,255,255,.04);color:var(--txt)!important;padding:.55rem 1.4rem;border-radius:var(--pill);font-size:.82rem;display:flex;align-items:center;gap:.5rem;transition:var(--ease)}
-.pf-ft-back:hover{background:rgba(255,255,255,.06);border-color:var(--ac);color:#fff!important;box-shadow:var(--sh)}
-.pf-ft-bot{max-width:1180px;margin:0 auto;border-top:1px solid var(--bd);padding-top:1.5rem;text-align:center}
-.pf-ft-bot p{font-family:'DM Sans',sans-serif;font-size:.82rem;color:var(--faint);margin:0}
-.pf-ft-bot a{color:rgba(255,255,255,.6)!important;font-weight:600}
-.pf-ft-bot a:hover{color:#fff!important}
+.pf-foot{border-top:1px solid var(--bd);padding:2.4rem 0;background:#04060b}
+.pf-foot .pf-cont{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.2rem}
+.pf-foot b{font-family:var(--head);color:#fff}
+.pf-foot p{font-size:.82rem;color:var(--faint)}
+.pf-foot a{font-size:.84rem;color:var(--mut)}
+.pf-foot a:hover{color:#fff}
 
 /* LIGHTBOX */
-.pf-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:2rem;animation:pfFadeIn .3s ease;cursor:pointer}
-.pf-lb-inner{position:relative;max-width:920px;max-height:85vh;cursor:default}
-.pf-lb-inner img{max-width:100%;max-height:85vh;border-radius:var(--r);object-fit:contain;display:block;border:1px solid var(--bd)}
-.pf-lb-close{position:absolute;top:-12px;right:-12px;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--pr),var(--ac-glow));color:#fff;border:none;cursor:pointer;font-size:.85rem;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(19,53,123,.5)}
-@keyframes pfFadeIn{from{opacity:0}to{opacity:1}}
+.pf-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:2rem;cursor:zoom-out;animation:pfIn .25s ease}
+.pf-lb img{max-width:min(100%,1000px);max-height:86vh;border-radius:14px;border:1px solid var(--bd2);object-fit:contain}
+.pf-lb button{position:absolute;top:1.2rem;right:1.2rem;width:42px;height:42px;border-radius:50%;border:1px solid var(--bd2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:1rem}
+@keyframes pfIn{from{opacity:0}to{opacity:1}}
 
 /* RESPONSIVE */
+@media(max-width:1000px){
+  .pf-oss{grid-template-columns:repeat(2,1fr)}
+  .pf-stack{grid-template-columns:repeat(2,1fr)}
+  .pf-gal{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:900px){
-  .pf-hero-inner{grid-template-columns:1fr;text-align:center}
-  .pf-hi-img{order:-1}
-  .pf-bio{max-width:100%}
-  .pf-hero-btns,.pf-socials{justify-content:center}
-  .pf-ab-grid{grid-template-columns:1fr}
-  .pf-ct-grid{grid-template-columns:1fr}
-  /* hide scroll indicator — no room on mobile */
-  .pf-scroll{display:none}
-  /* hero padding so content isn't clipped at bottom */
-  .pf-hero{padding-bottom:3rem}
-  /* social icons: centre + breathing room from edges */
-  .pf-socials{padding:0 1rem;justify-content:center;flex-wrap:wrap;gap:1rem}
+  .pf-hero{padding-top:calc(70px + 3rem)}
+  .pf-hero-grid,.pf-about,.pf-ct{grid-template-columns:1fr;gap:3rem}
+  .pf-photo{order:-1;width:min(100%,300px)}
+  .pf-chip.a{left:-.4rem}.pf-chip.b{right:-.4rem}
+  .pf-cases,.pf-mini{grid-template-columns:1fr}
+  .pf-proof-grid{grid-template-columns:repeat(2,1fr)}
+  .pf-stat:nth-child(2){border-right:none}
+  .pf-stat:nth-child(-n+2){border-bottom:1px solid var(--bd)}
+  .pf-sec{padding:4.6rem 0}
 }
-/* HAMBURGER BUTTON */
-.pf-burger{
-  display:none;flex-direction:column;justify-content:center;align-items:center;
-  gap:5px;width:38px;height:38px;padding:0;
-  background:rgba(255,255,255,.06);border:1px solid var(--bd-mid);
-  border-radius:8px;cursor:pointer;transition:var(--ease);flex-shrink:0;
-}
-.pf-burger:hover{background:rgba(37,99,235,.15);border-color:var(--bd-blue)}
-.pf-burger span{
-  display:block;width:18px;height:1.5px;
-  background:var(--txt);border-radius:2px;
-  transition:transform .3s ease, opacity .3s ease;
-  transform-origin:center;
-}
-.pf-burger.is-open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
-.pf-burger.is-open span:nth-child(2){opacity:0;transform:scaleX(0)}
-.pf-burger.is-open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
-
-/* MOBILE DRAWER */
-.pf-drawer{
-  display:none;
-  flex-direction:column;
-  background:rgba(8,8,8,.97);
-  backdrop-filter:blur(20px);
-  border-top:1px solid var(--bd);
-  border-bottom:1px solid var(--bd);
-  max-height:0;overflow:hidden;
-  transition:max-height .4s cubic-bezier(.4,0,.2,1);
-}
-.pf-drawer.open{max-height:400px}
-.pf-drawer-link{
-  font-family:'DM Sans',sans-serif;
-  font-size:.85rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
-  color:rgba(255,255,255,.7)!important;
-  padding:1rem 2rem;
-  border-bottom:1px solid var(--bd);
-  transition:var(--ease);display:block;
-}
-.pf-drawer-link:last-child{border-bottom:none}
-.pf-drawer-link:hover{color:var(--ac)!important;background:rgba(37,99,235,.08);padding-left:2.5rem}
-
 @media(max-width:768px){
-  .pf-nav-links{display:none}
+  .pf-links,.pf-nav-cta .pf-btn{display:none}
   .pf-burger{display:flex}
-  .pf-drawer{display:flex}
+  .pf-drawer{display:block}
 }
-
 @media(max-width:600px){
-  .pf-img-frame img{width:180px;height:180px}
-  .pf-ring-1{width:200px;height:200px}.pf-ring-2{width:230px;height:230px}.pf-ring-3{width:260px;height:260px}
-  .pf-stats{flex-direction:column;align-items:center}
-  .pf-stat{border-right:none;border-bottom:1px solid rgba(255,255,255,.15);width:100%}
-  .pf-stat:last-child{border-bottom:none}
-  .pf-f-row{grid-template-columns:1fr}
-  .pf-img-frame{width:220px;height:220px}
+  .pf-logo-t{display:none}
+  .pf-oss,.pf-stack,.pf-gal,.pf-f2,.pf-fact{grid-template-columns:1fr}
+  .pf-case-top{flex-direction:column;align-items:flex-start}
+  .pf-case-img{width:100%;max-width:none}
+  .pf-form{padding:1.4rem}
+  .pf-chip{display:none}
 }
 `
 
+/* ------------------------------------------------------------------ */
+/*  PAGE                                                                */
+/* ------------------------------------------------------------------ */
+
 export default function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [filter,   setFilter]   = useState('all')
-  const [roleIdx,  setRoleIdx]  = useState(0)
-  const [typed,    setTyped]    = useState('')
-  const [deleting, setDeleting] = useState(false)
-  const [skillsOn, setSkillsOn] = useState(false)
+  const [filter, setFilter] = useState('all')
   const [lightbox, setLightbox] = useState(null)
-  const skillRef = useRef(null)
-
-  // Web3Forms Form Submission Flow State Definitions
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  })
+  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' })
   const [status, setStatus] = useState(null) // 'success' | 'error' | null
 
-  // Handling input field changes dynamically
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
-  }
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value })
 
-  // Submission handler pushing form state payload to Web3Forms API
   const handleSubmit = async (e) => {
     e.preventDefault()
     setStatus(null)
-
     try {
+      if (!import.meta.env.VITE_WEB3FORMS_ACCESS_KEY) {
+        console.error("VITE_WEB3FORMS_ACCESS_KEY is missing: set it in your host's build environment variables, then redeploy.")
+        setStatus('error')
+        return
+      }
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          access_key: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY,
-          ...formData,
-        }),
+        body: JSON.stringify({ access_key: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY, ...formData }),
       })
       const data = await res.json()
       if (data.success) {
         setStatus('success')
         setFormData({ name: '', email: '', subject: '', message: '' })
-      } else {
-        setStatus('error')
-      }
+      } else setStatus('error')
     } catch {
       setStatus('error')
     }
   }
 
+  // mark the page as JS-ready (enables the reveal animation) — done in an effect so the
+  // prerendered HTML is fully visible without JavaScript and hydration never mismatches
   useEffect(() => {
-    const role = ROLES[roleIdx]
-    let t
-    if (!deleting) {
-      if (typed.length < role.length) t = setTimeout(() => setTyped(role.slice(0, typed.length + 1)), 95)
-      else t = setTimeout(() => setDeleting(true), 2200)
-    } else {
-      if (typed.length > 0) t = setTimeout(() => setTyped(typed.slice(0, -1)), 48)
-      else { setDeleting(false); setRoleIdx(i => (i + 1) % ROLES.length) }
-    }
-    return () => clearTimeout(t)
-  }, [typed, deleting, roleIdx])
-
-  useEffect(() => {
-    const el = skillRef.current; if (!el) return
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setSkillsOn(true) }, { threshold: 0.25 })
-    obs.observe(el); return () => obs.disconnect()
+    document.querySelector('.pf-wrap')?.classList.add('pf-js')
+    window.scrollTo(0, 0)
   }, [])
 
   useEffect(() => {
     const els = document.querySelectorAll('.pfr')
     const obs = new IntersectionObserver(
-      entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in') }),
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      (entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); obs.unobserve(en.target) } }),
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
     )
-    els.forEach(el => obs.observe(el)); return () => obs.disconnect()
+    els.forEach((el) => obs.observe(el))
+    return () => obs.disconnect()
   }, [filter])
 
-  useEffect(() => { window.scrollTo(0, 0) }, [])
+  useEffect(() => {
+    if (!lightbox) return
+    const onKey = (e) => e.key === 'Escape' && setLightbox(null)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lightbox])
 
-  const shown = filter === 'all' ? PORTFOLIO_ITEMS : PORTFOLIO_ITEMS.filter(p => p.category === filter)
+  const shown = filter === 'all' ? GALLERY : GALLERY.filter((g) => g.cat === filter)
+  const NAV = [['#pf-about', 'About'], ['#pf-work', 'Work'], ['#pf-stack', 'Stack'], ['#pf-more', 'Design & data'], ['#pf-contact', 'Contact']]
+  const marquee = [...INDUSTRIES, ...INDUSTRIES]
 
   return (
     <div className="pf-wrap">
-      <style>{CSS}</style>
+      <Seo
+        title="Iruesiri Igho-Iggue | Full-Stack Engineer & Technical Lead | Lagos"
+        description="Iruesiri Igho-Iggue is a Full-Stack Engineer and Technical Lead in Lagos building fintech, telecom, healthcare and education platforms. Case studies, open-source work and contact."
+        path="/portfolio"
+        jsonLd={PERSON_JSON_LD}
+      />
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
-      <nav className="pf-nav">
-        <div className="pf-nav-inner">
-          <Link to="/" className="pf-logo">
-            <i className="fas fa-arrow-left" style={{ fontSize:'.8rem' }} />
-            Resourcexity
-          </Link>
-
-          {/* Desktop links */}
-          <div className="pf-nav-links">
-            <a href="#pf-about">About</a>
-            <a href="#pf-skills">Skills</a>
-            <a href="#pf-services">Services</a>
-            <a href="#pf-portfolio">Portfolio</a>
-            <a href="#pf-contact">Contact</a>
-          </div>
-
-          {/* Hamburger — mobile only */}
-          <button
-            className={`pf-burger${menuOpen ? ' is-open' : ''}`}
-            onClick={() => setMenuOpen(o => !o)}
-            aria-label="Toggle menu"
-          >
-            <span/><span/><span/>
-          </button>
-        </div>
-
-        {/* Mobile drawer */}
-        <div className={`pf-drawer${menuOpen ? ' open' : ''}`}>
-          {[['#pf-about','About'],['#pf-skills','Skills'],['#pf-services','Services'],['#pf-portfolio','Portfolio'],['#pf-contact','Contact']].map(([href, label]) => (
-            <a key={href} href={href} className="pf-drawer-link" onClick={() => setMenuOpen(false)}>
-              {label}
+      {/* NAV */}
+      <nav className="pf-nav" aria-label="Portfolio">
+        <div className="pf-nav-in">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <a href="/" className="pf-back" aria-label="Back to the Resourcexity main site"><span aria-hidden="true">&larr;</span> Resourcexity</a>
+            <a href="#top" className="pf-logo" aria-label="Iruesiri Igho-Iggue, top of page">
+              <span className="pf-mark">II</span>
+              <span className="pf-logo-t">Iruesiri Igho-Iggue</span>
             </a>
-          ))}
+          </div>
+          <div className="pf-links">
+            {NAV.map(([h, l]) => <a key={h} href={h}>{l}</a>)}
+          </div>
+          <div className="pf-nav-cta">
+            <a className="pf-btn p sm" href={RESUME} download><i className="fas fa-download" /> Résumé</a>
+            <button className={`pf-burger${menuOpen ? ' on' : ''}`} onClick={() => setMenuOpen((o) => !o)} aria-label="Toggle menu" aria-expanded={menuOpen}>
+              <span /><span /><span />
+            </button>
+          </div>
+        </div>
+        <div className={`pf-drawer${menuOpen ? ' on' : ''}`}>
+          <a href="/">&larr; Back to Resourcexity</a>
+          {NAV.map(([h, l]) => <a key={h} href={h} onClick={() => setMenuOpen(false)}>{l}</a>)}
+          <a href={RESUME} download onClick={() => setMenuOpen(false)}>Download résumé</a>
         </div>
       </nav>
 
-      <section className="pf-hero">
-        <div className="pf-hero-inner">
-          <div className="pf-hi-text">
-            <span className="pf-pill-tag">Portfolio</span>
-            <h1 className="pf-name">Igho-Iggue<br />Iruesiri</h1>
-            <p className="pf-role-line">
-              <span className="pf-tw">{typed}</span>
-              <span className="pf-cur">|</span>
-            </p>
-            <p className="pf-bio">
-              Certified IT professional · MSc Software Engineering · 4+ years building bespoke
-              digital products across full-stack development, API design, data analysis &amp; graphic design.
+      {/* HERO */}
+      <header className="pf-hero" id="top">
+        <div className="pf-cont pf-hero-grid">
+          <div>
+            <span className="pf-eyebrow">Full-Stack Engineer · Technical Lead · Lagos</span>
+            <h1 className="pf-h1">I build the platforms <em>organisations run on.</em></h1>
+            <p className="pf-lede">
+              Five years of shipping payments, telecom, healthcare and education systems, from API design and
+              integrations to the interface people actually use. I lead engineers, own the architecture, and
+              <strong> turn business goals into reliable software.</strong>
             </p>
             <div className="pf-hero-btns">
-              <a href="#pf-portfolio" className="pf-btn-p">View My Work</a>
-              <a href="#pf-contact"   className="pf-btn-o">Hire Me</a>
+              <a href="#pf-work" className="pf-btn p">View case studies <i className="fas fa-arrow-right" /></a>
+              <a href={RESUME} download className="pf-btn g"><i className="fas fa-download" /> Download résumé</a>
+              <a href="#pf-contact" className="pf-btn g">Hire me</a>
             </div>
-            <div className="pf-socials">
-              <a href="https://twitter.com/iruesiri154"                           target="_blank" rel="noreferrer" className="pf-soc"><i className="fab fa-twitter"/></a>
-              <a href="https://github.com/ighoiggueiruesiri "                                target="_blank" rel="noreferrer" className="pf-soc"><i className="fab fa-github"/></a>
-              <a href="https://ng.linkedin.com/in/iruesiri-igho-iggue-a26621193" target="_blank" rel="noreferrer" className="pf-soc"><i className="fab fa-linkedin"/></a>
-              <a href="https://wa.me/2348037654168"                               target="_blank" rel="noreferrer" className="pf-soc"><i className="fab fa-whatsapp"/></a>
+            <div className="pf-soc">
+              <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub"><i className="fab fa-github" /></a>
+              <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn"><i className="fab fa-linkedin-in" /></a>
+              <a href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="WhatsApp"><i className="fab fa-whatsapp" /></a>
             </div>
           </div>
-          <div className="pf-hi-img">
-            <div className="pf-img-frame">
-              <div className="pf-ring pf-ring-1"/>
-              <div className="pf-ring pf-ring-2"/>
-              <div className="pf-ring pf-ring-3"/>
-              <img src="assets/img/about-img3.jpg" alt="Igho-Iggue Iruesiri"/>
-            </div>
+          <div className="pf-photo">
+            <img src="/assets/img/about-img3.jpg" alt="Portrait of Iruesiri Igho-Iggue" width="380" height="475" fetchpriority="high" />
+            <div className="pf-chip b"><i className="fas fa-layer-group" /><div><b>Technical Lead</b><span>Univasa · eSIM, banking, VAS</span></div></div>
+            <div className="pf-chip a"><i className="fas fa-id-card" /><div><b>57,000+</b><span>enrolled on Unilag Smart ID</span></div></div>
           </div>
         </div>
+      </header>
 
-        <div className="pf-scroll">
-          <div className="pf-scroll-line"><div className="pf-scroll-dot"/></div>
-          <p className="pf-scroll-txt">Scroll</p>
+      {/* PROOF */}
+      <section className="pf-proof" aria-label="Highlights">
+        <div className="pf-cont pf-proof-grid">
+          {STATS.map((s, i) => (
+            <div key={s.l} className={`pf-stat pfr d${Math.min(i, 3)}`}><b>{s.v}</b><span>{s.l}</span></div>
+          ))}
+        </div>
+        <div className="pf-marq" aria-hidden="true">
+          <div className="pf-track">
+            {marquee.map((t, i) => <span key={i}>{t}</span>)}
+          </div>
         </div>
       </section>
 
-      <div className="pf-stats pfr">
-        {[['6+','Years Experience'],['20+','Projects Completed'],['15+','Happy Clients'],['11','Technologies']].map(([v,l]) => (
-          <div key={l} className="pf-stat">
-            <span className="pf-stat-v">{v}</span>
-            <span className="pf-stat-l">{l}</span>
-          </div>
-        ))}
-      </div>
-
+      {/* ABOUT */}
       <section className="pf-sec" id="pf-about">
-        <div className="pf-cont">
-          <div className="pf-ab-grid">
-            <div className="pf-ab-imgwrap pfr">
-              <img src="assets/img/p2.jpg" alt="About"/>
-              <div className="pf-ab-badge">
-                <span className="pf-badge-n">6+</span>
-                <span className="pf-badge-t">Years of Excellence</span>
-              </div>
+        <div className="pf-cont pf-about">
+          <div className="pfr">
+            <span className="pf-kick">About</span>
+            <h2 className="pf-h2">Engineering that <br />holds up in production.</h2>
+            <div style={{ marginTop: '1.6rem' }}>
+              <p>I’m a Full-Stack Engineer and Technical Lead. At <strong>Univasa</strong> I lead the team behind eSIM, banking, value-added-services and payment platforms integrated with CoralPay, Squad, Unified Payments and Vbank. At <strong>HeckerBella</strong> I build and maintain systems for universities, hospitals and supply-chain finance.</p>
+              <p>I work across the stack in Node.js, Laravel, Django and React, and I care about the unglamorous parts: audit logs, idempotent payments, tests, documentation and code reviews that make a team faster.</p>
             </div>
-            <div className="pf-ab-text pfr d1">
-              <span className="pf-tag">Learn About Me</span>
-              <h2 className="pf-sec-title" style={{ marginBottom:'1.25rem' }}>Crafting Digital <span>Experiences</span></h2>
-              <p>Certified IT professional with a Master's Degree in Software Engineering and a Postgraduate Diploma in Computer Science, backed by 4+ years of hands-on experience in full-stack web development, API development, data analysis, and graphic design.</p>
-              <p>I transform ideas into clean code and stunning visuals — from bespoke web apps to graphical branding that helps brands stand out and connect with their audience online.</p>
-              <div className="pf-ab-details">
-                <span><i className="fas fa-map-marker-alt"/>Lagos State, Nigeria</span>
-                <span><i className="fas fa-phone"/>+234 (0) 8037 6541 68</span>
-                <span><i className="fas fa-envelope"/>ighoiggueiruesiri@gmail.com</span>
-                <span><i className="fas fa-graduation-cap"/>MSc Software Engineering</span>
-              </div>
-              <div className="pf-ab-btns">
-                <a href="#pf-contact" className="pf-btn-p">Let's Talk</a>
-                <a href="https://wa.me/2348037654168" className="pf-btn-wa" target="_blank" rel="noreferrer"><i className="fab fa-whatsapp"/>WhatsApp Me</a>
-              </div>
+            <div className="pf-fact">
+              <div><b>M.Sc. Software Engineering</b>Babcock University</div>
+              <div><b>PGD Computer Science</b>Babcock University</div>
+              <div><b>Published research</b>Predictive classifier for project prequalification</div>
+              <div><b>Agile & Scrum certified</b>Certification Edge, 2024</div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="pf-sec-alt" id="pf-skills" ref={skillRef}>
-        <div className="pf-cont">
-          <div className="pf-sec-hd pfr">
-            <span className="pf-tag">What I Know</span>
-            <h2 className="pf-sec-title">Technical <span>Skills</span></h2>
-          </div>
-          <div className="pf-sk-grid pfr d1">
-            {SKILLS.map(s => {
-              const dash = skillsOn ? (s.pct / 100) * C : 0
-              return (
-                <div key={s.name} className="pf-sk-item">
-                  <svg viewBox="0 0 104 104" className="pf-sk-svg">
-                    <circle cx="52" cy="52" r="52" className="pf-sk-bg"/>
-                    <circle cx="52" cy="52" r="52" className="pf-sk-fill" style={{ stroke:s.color, strokeDasharray:`${dash} ${C}` }}/>
-                    <text x="52" y="57" className="pf-sk-pct">{skillsOn ? `${s.pct}%` : '0%'}</text>
-                  </svg>
-                  <p className="pf-sk-name">{s.name}</p>
+          <div className="pfr d1">
+            <div className="pf-tl-title">Where I work now</div>
+            <div className="pf-tl">
+              {EXPERIENCE.map((e) => (
+                <div key={e.when}>
+                  <small>{e.when}</small>
+                  <h3>{e.role}</h3>
+                  <p>{e.org}</p>
                 </div>
-              )
-            })}
+              ))}
+            </div>
+            <div style={{ marginTop: '2.2rem' }}>
+              <a href={RESUME} download className="pf-btn g sm"><i className="fas fa-file-alt" /> Full résumé (PDF)</a>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="pf-sec" id="pf-services">
+      {/* CASE STUDIES */}
+      <section className="pf-sec alt" id="pf-work">
         <div className="pf-cont">
-          <div className="pf-sec-hd pfr">
-            <span className="pf-tag">What I Do</span>
-            <h2 className="pf-sec-title">Quality <span>Services</span></h2>
+          <div className="pf-hd pfr">
+            <span className="pf-kick">Selected work</span>
+            <h2 className="pf-h2">Problems I solved, and what changed.</h2>
+            <p className="pf-sub">Four projects, each with the problem, what I built and the measurable result.</p>
           </div>
-          <div className="pf-sv-grid">
-            {SERVICES.map((s,i) => (
-              <div key={s.title} className={`pf-sv-card pfr${i%2===1?' d1':''}`}>
-                <div className="pf-sv-ico"><i className={s.icon}/></div>
-                <h3>{s.title}</h3>
-                <p>{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="pf-sec-alt" id="pf-portfolio">
-        <div className="pf-cont">
-          <div className="pf-sec-hd pfr">
-            <span className="pf-tag">My Work</span>
-            <h2 className="pf-sec-title">Excellent <span>Portfolio</span></h2>
-          </div>
-          <div className="pf-fil-wrap pfr">
-            {[['all','All'],['web','Web Design'],['graphic','Graphic Design'],['data','Data Analysis']].map(([val,label]) => (
-              <button key={val} className={`pf-fil-btn${filter===val?' on':''}`} onClick={() => setFilter(val)}>{label}</button>
-            ))}
-          </div>
-          <div className="pf-pt-grid">
-            {shown.map(item => (
-              <div key={item.id} className="pf-pt-card pfr">
-                <div className="pf-pt-thumb">
-                  <img src={item.img} alt={item.title} loading="lazy"/>
-                  <div className="pf-pt-ov">
-                    <div className="pf-pt-acts">
-                      <button className="pf-pt-btn" onClick={() => setLightbox(item.img)}><i className="fas fa-expand"/></button>
-                      {item.link && <a className="pf-pt-btn" href={item.link} target="_blank" rel="noreferrer"><i className="fas fa-external-link-alt"/></a>}
-                    </div>
-                    <h4>{item.title}</h4>
+          <div className="pf-cases">
+            {CASES.map((c, i) => (
+              <article key={c.title} className={`pf-case pfr d${i % 2}`}>
+                <div className={`pf-case-top${c.img ? ' has-img' : ''}`}>
+                  <div>
+                    <span className="pf-case-kick">{c.kicker}</span>
+                    <div className="pf-metric">{c.metric}</div>
+                    <div className="pf-metric-l">{c.metricLabel}</div>
                   </div>
+                  {c.img && <img className="pf-case-img" src={c.img} alt={`${c.title} screenshot`} loading="lazy" />}
                 </div>
-                <div className="pf-pt-info">
-                  <span className="pf-pt-cat">{item.category==='web'?'Web Design':item.category==='graphic'?'Graphic Design':'Data Analysis'}</span>
-                  <h4>{item.title}</h4>
+                <div className="pf-case-body">
+                  <div>
+                    <h3>{c.title}</h3>
+                    <p className="pf-role">{c.role}</p>
+                  </div>
+                  <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    <div className="pf-row"><dt>The problem</dt><dd>{c.problem}</dd></div>
+                    <div className="pf-row"><dt>What I built</dt><dd>{c.built}</dd></div>
+                  </dl>
+                  <div className="pf-tags">{c.tags.map((t) => <span key={t}>{t}</span>)}</div>
+                  {c.links.length > 0 && (
+                    <div className="pf-case-links">
+                      {c.links.map((l) => (
+                        <a key={l.href} href={l.href} target="_blank" rel="noreferrer">{l.label} <i className="fas fa-external-link-alt" style={{ fontSize: '.68rem' }} /></a>
+                      ))}
+                    </div>
+                  )}
                 </div>
+              </article>
+            ))}
+          </div>
+
+          <h3 className="pf-sub-h pfr">More platforms</h3>
+          <div className="pf-mini">
+            {MORE.map((m) => (
+              <a key={m.title} href={m.href} className="pf-card pfr" {...(m.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                <h4>{m.title}</h4><p>{m.text}</p><span className="go">{m.label} <i className="fas fa-arrow-right" style={{ fontSize: '.7rem' }} /></span>
+              </a>
+            ))}
+          </div>
+
+          <h3 className="pf-sub-h pfr">Open source on GitHub</h3>
+          <div className="pf-oss">
+            {OSS.map((o, i) => (
+              <a key={o.title} href={o.href} target="_blank" rel="noreferrer" className={`pf-card pfr d${i % 4}`}>
+                <h4>{o.title}</h4><p>{o.text}</p><small>{o.tags}</small>
+                <span className="go"><i className="fab fa-github" /> View repo</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* STACK */}
+      <section className="pf-sec" id="pf-stack">
+        <div className="pf-cont">
+          <div className="pf-hd pfr">
+            <span className="pf-kick">Toolbox</span>
+            <h2 className="pf-h2">What I build with.</h2>
+            <p className="pf-sub">The tools I use in production, grouped by the job they do.</p>
+          </div>
+          <div className="pf-stack">
+            {STACK.map((s, i) => (
+              <div key={s.g} className={`pf-card pfr d${i % 3}`}>
+                <h4>{s.g}</h4>
+                <div className="pf-pills">{s.items.map((t) => <span key={t}>{t}</span>)}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="pf-cta pfr">
-        <h2>Ready to Work Together?</h2>
-        <p>Let's take your business to the next level. Get a tailored quote based on your project scope.</p>
-        <div className="pf-cta-btns">
-          <a href="#pf-contact" className="pf-btn-p">Start a Project</a>
-          <a href="tel:+2348037654168" className="pf-btn-o"><i className="fas fa-phone"/>Call Now</a>
-        </div>
-      </section>
-
-      <section className="pf-sec" id="pf-contact">
-        <div className="pf-cont">
-          <div className="pf-sec-hd pfr">
-            <span className="pf-tag">Get In Touch</span>
-            <h2 className="pf-sec-title">Contact <span>Me</span></h2>
-          </div>
-          <div className="pf-ct-grid pfr">
-            <div className="pf-ct-info">
-              <h3>Let's Build Something Great</h3>
-              <p>Fill out the form and I'll get back to you as soon as possible. Whether you need a new website, a brand identity, or data insights — I'm here to help.</p>
-              <div className="pf-ct-dets">
-                <div className="pf-ct-row"><div className="pf-ct-ico"><i className="fas fa-map-marker-alt"/></div><div><strong>Location</strong><span>Lagos State, Nigeria</span></div></div>
-                <div className="pf-ct-row"><div className="pf-ct-ico"><i className="fas fa-phone"/></div><div><strong>Phone</strong><span>+234 (0) 8037 6541 68</span></div></div>
-                <div className="pf-ct-row"><div className="pf-ct-ico"><i className="fas fa-envelope"/></div><div><strong>Email</strong><span>ighoiggueiruesiri@gmail.com</span></div></div>
-              </div>
-              <div className="pf-ct-socs">
-                <a href="https://twitter.com/iruesiri154"                           target="_blank" rel="noreferrer" className="pf-ct-soc"><i className="fab fa-twitter"/></a>
-                <a href="https://github.com/ighoiggueiruesiri"                                target="_blank" rel="noreferrer" className="pf-ct-soc"><i className="fab fa-github"/></a>
-                <a href="https://ng.linkedin.com/in/iruesiri-igho-iggue-a26621193" target="_blank" rel="noreferrer" className="pf-ct-soc"><i className="fab fa-linkedin"/></a>
-                <a href="https://wa.me/2348037654168"                               target="_blank" rel="noreferrer" className="pf-ct-soc"><i className="fab fa-whatsapp"/></a>
-              </div>
+      {/* KIND WORDS — renders only when VOICES has real recommendations */}
+      {VOICES.length > 0 && (
+        <section className="pf-sec alt" id="pf-voices">
+          <div className="pf-cont">
+            <div className="pf-hd pfr">
+              <span className="pf-kick">Kind words</span>
+              <h2 className="pf-h2">What people say about working with me.</h2>
             </div>
+            <div className="pf-voices">
+              {VOICES.map((v) => (
+                <blockquote key={v.name} className="pfr">
+                  <q>{v.quote}</q>
+                  <footer><b>{v.name}</b>{v.role}</footer>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-            {/*
-            <form className="pf-ct-form" onSubmit={e => e.preventDefault()}>
-              <div className="pf-f-row">
-                <div className="pf-f-grp"><input type="text"  placeholder="Your Name"  required/></div>
-                <div className="pf-f-grp"><input type="email" placeholder="Your Email" required/></div>
+      {/* DESIGN & DATA */}
+      <section className={`pf-sec${VOICES.length > 0 ? '' : ' alt'}`} id="pf-more">
+        <div className="pf-cont">
+          <div className="pf-hd pfr">
+            <span className="pf-kick">Also</span>
+            <h2 className="pf-h2">Websites, design and data work.</h2>
+            <p className="pf-sub">Client sites, brand pieces and dashboards from the studio side of my work.</p>
+          </div>
+          <div className="pf-fil pfr" role="tablist" aria-label="Filter work">
+            {[['all', 'All'], ['web', 'Websites'], ['design', 'Graphic design'], ['data', 'Data & dashboards']].map(([v, l]) => (
+              <button key={v} className={filter === v ? 'on' : ''} onClick={() => setFilter(v)} role="tab" aria-selected={filter === v}>{l}</button>
+            ))}
+          </div>
+          <div className="pf-gal">
+            {shown.map((g) => (
+              <div key={g.id} className="pf-g-wrap pfr" style={{ position: 'relative' }}>
+                <button className="pf-g" onClick={() => setLightbox(g)} aria-label={`Enlarge ${g.title}`}>
+                  <img src={g.img} alt={g.title} loading="lazy" />
+                  <span className="pf-g-cap"><b>{g.title}</b><small>{CAT_LABEL[g.cat]}</small></span>
+                </button>
+                {g.link && <a className="pf-g-link" href={g.link} target="_blank" rel="noreferrer" aria-label={`Open ${g.title}`}><i className="fas fa-external-link-alt" /></a>}
               </div>
-              <div className="pf-f-grp"><input type="text" placeholder="Subject"/></div>
-              <div className="pf-f-grp"><textarea rows="5" placeholder="Your Message" required/></div>
-              <button type="submit" className="pf-btn-p pf-btn-full"><i className="fas fa-paper-plane"/>Send Message</button>
-            </form>
-            */}
-
-            {/* Integrated Submission Flow into Portfolio Contact Form */}
-            <form className="pf-ct-form" onSubmit={handleSubmit}>
-              <div className="pf-f-row">
-                <div className="pf-f-grp">
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Your Name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                <div className="pf-f-grp">
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Your Email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-              </div>
-              <div className="pf-f-grp">
-                <input
-                  type="text"
-                  name="subject"
-                  placeholder="Subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                />
-              </div>
-              <div className="pf-f-grp">
-                <textarea
-                  name="message"
-                  rows="5"
-                  placeholder="Your Message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              <button type="submit" className="pf-btn-p pf-btn-full">
-                <i className="fas fa-paper-plane"/>Send Message
-              </button>
-
-              {/* Submission Status Response Boxes */}
-              {status === 'success' && (
-                <div
-                  style={{
-                    marginTop: '1.25rem',
-                    padding: '12px',
-                    background: 'rgba(37,211,102,0.1)',
-                    border: '1px solid rgba(37,211,102,0.3)',
-                    color: '#25d366',
-                    borderRadius: '10px',
-                    fontSize: '0.88rem'
-                  }}
-                >
-                  <i className="fas fa-check-circle" style={{ marginRight: '8px' }}></i>
-                  Message sent successfully! We'll get back to you soon.
-                </div>
-              )}
-              {status === 'error' && (
-                <div
-                  style={{
-                    marginTop: '1.25rem',
-                    padding: '12px',
-                    background: 'rgba(239,68,68,0.1)',
-                    border: '1px solid rgba(239,68,68,0.3)',
-                    color: '#f87171',
-                    borderRadius: '10px',
-                    fontSize: '0.88rem'
-                  }}
-                >
-                  <i className="fas fa-exclamation-circle" style={{ marginRight: '8px' }}></i>
-                  Something went wrong. Please try again or email us directly.
-                </div>
-              )}
-            </form>
-
+            ))}
           </div>
         </div>
       </section>
 
-      <footer className="pf-footer">
-        <div className="pf-ft-top">
-          <div>
-            <h3 className="pf-ft-name">Igho-Iggue Iruesiri</h3>
-            <p className="pf-ft-sub">Full Stack Developer · Graphic Designer · Data Analyst</p>
+      {/* CTA */}
+      <section className="pf-cta">
+        <div className="pf-cont pfr">
+          <h2>Let’s build something that lasts.</h2>
+          <p>Hiring a lead engineer, or need a platform designed and shipped? Send a short note and I’ll reply quickly.</p>
+          <div className="row">
+            <a href="#pf-contact" className="pf-btn p">Start a conversation</a>
+            <a href={RESUME} download className="pf-btn g"><i className="fas fa-download" /> Download résumé</a>
           </div>
-          <Link to="/" className="pf-ft-back"><i className="fas fa-home"/>Back to Resourcexity</Link>
         </div>
-        <div className="pf-ft-bot">
-          <p>&copy; {new Date().getFullYear()} All rights reserved · <a href="https://resourcexity.com">Resourcexity</a></p>
+      </section>
+
+      {/* CONTACT */}
+      <section className="pf-sec" id="pf-contact">
+        <div className="pf-cont pf-ct">
+          <div className="pf-ct-l pfr">
+            <span className="pf-kick">Contact</span>
+            <h2 className="pf-h2">Say hello.</h2>
+            <p>Tell me what you’re building, or the role you’re hiring for. I read every message.</p>
+            <div className="pf-det">
+              <div><i className="fas fa-map-marker-alt" /><p style={{ margin: 0 }}><small>Based in</small><span>Lagos, Nigeria</span></p></div>
+              <div><i className="fas fa-phone" /><p style={{ margin: 0 }}><small>Phone</small><span>+234 803 765 4168</span></p></div>
+              <div><i className="fas fa-envelope" /><p style={{ margin: 0 }}><small>Email</small><span><EmailText address="ighoiggueiruesiri@gmail.com" fallback="Use the form" /></span></p></div>
+            </div>
+            <div className="pf-soc">
+              <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub"><i className="fab fa-github" /></a>
+              <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn"><i className="fab fa-linkedin-in" /></a>
+              <a href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="WhatsApp"><i className="fab fa-whatsapp" /></a>
+            </div>
+          </div>
+          <form className="pf-form pfr d1" onSubmit={handleSubmit}>
+            <div className="pf-f2">
+              <div className="pf-f"><input type="text" name="name" placeholder="Your name" aria-label="Your name" value={formData.name} onChange={handleChange} required /></div>
+              <div className="pf-f"><input type="email" name="email" placeholder="Your email" aria-label="Your email" value={formData.email} onChange={handleChange} required /></div>
+            </div>
+            <div className="pf-f"><input type="text" name="subject" placeholder="Subject" aria-label="Subject" value={formData.subject} onChange={handleChange} /></div>
+            <div className="pf-f"><textarea name="message" rows="5" placeholder="How can I help?" aria-label="Message" value={formData.message} onChange={handleChange} required /></div>
+            <button type="submit" className="pf-btn p full"><i className="fas fa-paper-plane" /> Send message</button>
+            {status === 'success' && <div className="pf-msg ok" role="status"><i className="fas fa-check-circle" /> Message sent. I’ll get back to you soon.</div>}
+            {status === 'error' && <div className="pf-msg er" role="alert"><i className="fas fa-exclamation-circle" /> Something went wrong. Please try again or email me directly.</div>}
+          </form>
+        </div>
+      </section>
+
+      <footer className="pf-foot">
+        <div className="pf-cont">
+          <div>
+            <b>Iruesiri Igho-Iggue</b>
+            <p>Full-Stack Engineer · Technical Lead · &copy; {new Date().getFullYear()}</p>
+          </div>
+          <a href="/"><span aria-hidden="true">&larr;</span> Back to Resourcexity</a>
         </div>
       </footer>
 
       {lightbox && (
-        <div className="pf-lb" onClick={() => setLightbox(null)}>
-          <div className="pf-lb-inner" onClick={e => e.stopPropagation()}>
-            <button className="pf-lb-close" onClick={() => setLightbox(null)}>&#x2715;</button>
-            <img src={lightbox} alt="Portfolio preview"/>
-          </div>
+        <div className="pf-lb" onClick={() => setLightbox(null)} role="dialog" aria-modal="true" aria-label={lightbox.title}>
+          <button onClick={() => setLightbox(null)} aria-label="Close">&#x2715;</button>
+          <img src={lightbox.img} alt={lightbox.title} onClick={(e) => e.stopPropagation()} />
         </div>
       )}
     </div>

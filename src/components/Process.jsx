@@ -31,7 +31,7 @@ export default function Process() {
       <div className="container py-5">
         <div className="mx-auto text-center mb-5 reveal" style={{ maxWidth: '700px' }}>
           <h5 className="section-title px-3">Our Process</h5>
-          <h1 className="mb-0">How We Bring Your Vision to Life</h1>
+          <h2 className="h1 mb-0">How We Bring Your Vision to Life</h2>
         </div>
         <div className="row g-4">
           {steps.map((step, i) => (

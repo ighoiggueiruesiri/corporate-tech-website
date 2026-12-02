@@ -3,4 +3,7 @@ compatibility_date = "2026-06-22"
 
 [assets]
 directory = "./dist"
-not_found_handling = "single-page-application"
+# Serve dist/404.html (with a real 404 status) for unknown URLs
+not_found_handling = "404-page"
+# ✅ FIX: explicit, so /pricing -> pricing.html works exactly as intended
+html_handling = "auto-trailing-slash"
